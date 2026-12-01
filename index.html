@@ -5699,157 +5699,617 @@ function doPost(e) {
             </section>
 
             <!-- ========================================== -->
-            <!-- VIEW: MODUL INVENTORY CONTROL              -->
+            <!-- VIEW: MODUL INVENTORY MONITORING (4 TAB)   -->
             <!-- ========================================== -->
             <section id="view-inventory" class="hidden fade-in space-y-5">
                 <div class="max-w-7xl mx-auto space-y-5">
-                    <!-- Top Bar -->
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-sm font-medium shadow-sm transition whitespace-nowrap shrink-0">
-                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                            <span>Kembali ke Menu Utama</span>
-                        </button>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <input type="file" id="import-inventory-stock-file" accept=".csv,.txt" class="hidden" onchange="handleImportInventoryStockCsv(event)">
-                            <button type="button" onclick="downloadInventoryStockCsvTemplate()" class="inline-flex items-center gap-1.5 px-3 py-2.5 bg-white border border-slate-200 hover:bg-indigo-50 text-slate-700 rounded-xl text-xs font-semibold shadow-sm transition whitespace-nowrap shrink-0">
-                                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-indigo-600"></i>
-                                <span>Template Stock CSV</span>
+                    <!-- Top Navigation & Folder Connection Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200/80 rounded-2xl px-4 py-3 shadow-sm">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-3.5 py-2 bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap shrink-0">
+                                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                                <span>Kembali ke Menu Utama</span>
                             </button>
-                            <button type="button" onclick="document.getElementById('import-inventory-stock-file')?.click()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-white border border-slate-200 hover:bg-cyan-50 text-slate-700 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition whitespace-nowrap shrink-0">
-                                <i data-lucide="upload" class="w-4 h-4 text-cyan-600"></i>
-                                <span>Import Stock CSV</span>
+                            <div class="flex items-center gap-2.5">
+                                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm">
+                                    <i data-lucide="package-search" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h2 id="inv-main-title" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Monitoring stock PM-DM</h2>
+                                    <p id="inv-main-subtitle" class="text-[11px] text-slate-500">Analisis Key Report Purchasing (DM &amp; PM)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <!-- Tanggal Acuan Expired -->
+                            <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+                                <i data-lucide="calendar" class="w-4 h-4 text-slate-500"></i>
+                                <span class="text-xs font-medium text-slate-600">Tgl Acuan:</span>
+                                <input type="date" id="inv-pm-ref-date" class="bg-transparent text-xs font-bold text-slate-800 focus:outline-none">
+                            </div>
+
+                            <!-- Pilih Folder Komputer -->
+                            <label for="inv-folder-fallback-input" id="inv-folder-select-btn" class="cursor-pointer inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition-all active:scale-95 whitespace-nowrap">
+                                <i data-lucide="folder-open" class="w-4 h-4"></i>
+                                <span>Pilih Folder Data</span>
+                            </label>
+
+                            <!-- Refresh Folder -->
+                            <button id="inv-folder-refresh-btn" type="button" class="hidden cursor-pointer inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm transition-all active:scale-95 whitespace-nowrap" title="Baca ulang seluruh file dari folder yang dipilih">
+                                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                                <span class="hidden sm:inline">Refresh Folder</span>
                             </button>
-                            <button type="button" onclick="exportInventoryAuditCsv()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-sm transition whitespace-nowrap shrink-0">
-                                <i data-lucide="download" class="w-4 h-4"></i>
-                                <span>Export Audit CSV</span>
-                            </button>
+
+                            <input type="file" id="inv-folder-fallback-input" webkitdirectory directory multiple class="hidden">
                         </div>
                     </div>
 
-                    <!-- Colourful Hero Banner -->
-                    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-cyan-600 via-teal-600 to-emerald-600 p-5 sm:p-6 text-white shadow-lg shadow-teal-600/20">
-                        <div class="absolute -right-8 -top-10 w-44 h-44 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
-                        <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                            <div class="flex items-start sm:items-center gap-4">
-                                <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shrink-0">
-                                    <i data-lucide="boxes" class="w-7 h-7 text-white"></i>
+                    <!-- Global Folder Status Strip -->
+                    <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                        <div class="flex flex-wrap items-center gap-2 text-xs">
+                            <span class="font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Folder Lokal</span>
+                            <span id="inv-folder-status-text" class="font-semibold text-slate-700">Belum terhubung ke folder komputer — klik "Pilih Folder Data" untuk memuat file laporan</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                            <span id="inv-file-pill-kay" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 border border-slate-200">Kay report purchasing: -</span>
+                            <span id="inv-file-pill-defect" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 border border-slate-200">LprDaftarBarang Defect: -</span>
+                            <span id="inv-file-pill-pkg" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 border border-slate-200">LprDaftarBarang Packaging: -</span>
+                            <span id="inv-file-pill-trx" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 border border-slate-200">RptIN_LprTransaksi: -</span>
+                        </div>
+                    </div>
+
+                    <!-- 4 Tab Navigation -->
+                    <div class="bg-white rounded-2xl p-1.5 border border-slate-200/80 shadow-sm flex flex-wrap gap-1.5">
+                        <button type="button" onclick="switchInventoryMainTab('pm_dm')" id="inv-main-tab-pm_dm"
+                            class="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-indigo-600 text-white shadow-sm">
+                            <i data-lucide="warehouse" class="w-4 h-4"></i>
+                            <span>Monitoring stock PM-DM</span>
+                        </button>
+                        <button type="button" onclick="switchInventoryMainTab('defect')" id="inv-main-tab-defect"
+                            class="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+                            <i data-lucide="alert-octagon" class="w-4 h-4"></i>
+                            <span>Monitoring stock Defect</span>
+                        </button>
+                        <button type="button" onclick="switchInventoryMainTab('packaging')" id="inv-main-tab-packaging"
+                            class="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+                            <i data-lucide="package" class="w-4 h-4"></i>
+                            <span>Monitoring Stock Packaging</span>
+                        </button>
+                        <button type="button" onclick="switchInventoryMainTab('consumable')" id="inv-main-tab-consumable"
+                            class="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+                            <i data-lucide="layers" class="w-4 h-4"></i>
+                            <span>Monitoring stock Consumable</span>
+                        </button>
+                    </div>
+
+                    <!-- Inline Status Banner -->
+                    <div id="inv-pm-status-banner" class="hidden rounded-xl p-4 border flex items-center justify-between transition-all">
+                        <div class="flex items-center gap-3">
+                            <i id="inv-pm-status-icon" data-lucide="info" class="w-5 h-5"></i>
+                            <span id="inv-pm-status-text" class="text-sm font-medium"></span>
+                        </div>
+                        <button type="button" onclick="document.getElementById('inv-pm-status-banner').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- ============================================== -->
+                    <!-- TAB 1: MONITORING STOCK PM-DM                  -->
+                    <!-- ============================================== -->
+                    <div id="inv-tab-panel-pm_dm" class="space-y-5">
+                        <!-- File Info & Min-Max Reorder Parameter Bar -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div class="space-y-2 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-md">Koneksi Folder Lokal</span>
+                                    <span id="inv-pm-file-name-display" class="text-sm font-semibold text-slate-800">Belum terhubung ke folder komputer</span>
                                 </div>
-                                <div>
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Inventory Control &amp; Database Audit</h2>
-                                        <span id="inv-hero-sku-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/20 text-white border border-white/25">0 SKU</span>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <label for="inv-pm-target-file-input" class="text-xs font-medium text-slate-600 flex items-center gap-1">
+                                        <i data-lucide="file-search" class="w-3.5 h-3.5 text-indigo-600"></i>
+                                        <span>Nama File Dicari:</span>
+                                    </label>
+                                    <input type="text" id="inv-pm-target-file-input" value="Kay report purchasing" placeholder="Ketik nama file..." class="px-2.5 py-1 text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-lg w-56 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                    <span class="text-[11px] text-slate-400">(.xlsx / .xls / .csv)</span>
+                                    <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 text-[11px] font-semibold transition">
+                                        <i data-lucide="upload" class="w-3 h-3"></i>
+                                        <span>Upload File Manual</span>
+                                        <input type="file" id="inv-pm-manual-file" accept=".xlsx,.xls,.csv" class="hidden">
+                                    </label>
+                                </div>
+                                <p id="inv-pm-report-meta-display" class="text-xs text-slate-500">Sesuaikan nama file di atas, lalu klik <b>"Pilih Folder Data"</b> untuk membaca langsung dari folder komputer Anda.</p>
+                            </div>
+
+                            <!-- Parameter Min & Max Re-order PM ke DM -->
+                            <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                <div class="flex items-center gap-1.5">
+                                    <i data-lucide="sliders" class="w-4 h-4 text-indigo-600"></i>
+                                    <span class="text-xs font-bold text-slate-700">Setting Re-Order PM ke DM (Bulan Cover):</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label for="inv-pm-min-months" class="text-xs text-slate-600 font-medium">Min (Bulan):</label>
+                                    <input type="number" id="inv-pm-min-months" value="1" min="0.1" step="0.5" class="w-16 px-2 py-1 text-xs font-bold text-center bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label for="inv-pm-max-months" class="text-xs text-slate-600 font-medium">Max (Bulan):</label>
+                                    <input type="number" id="inv-pm-max-months" value="2" min="0.5" step="0.5" class="w-16 px-2 py-1 text-xs font-bold text-center bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                </div>
+                                <button id="inv-pm-recalc-btn" type="button" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">
+                                    Hitung Ulang
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- KPI Summary Cards Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div onclick="applyInvPmQuickFilter('AKTIF_NO_SALES')" class="cursor-pointer group bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-amber-400 hover:shadow-md transition-all">
+                                <div class="flex items-start justify-between">
+                                    <div>
+                                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">SKU Aktif (No Sales)</p>
+                                        <h3 id="inv-pm-kpi-aktif-no-sales" class="text-2xl font-bold text-slate-900 mt-1">0</h3>
                                     </div>
-                                    <p class="text-xs sm:text-sm text-teal-50 mt-1">Audit otomatis Stock Minus, Over Stock, Dead Stock, Expired Date, DOI, Kontrol FIFO, Double SKU &amp; SKU No Rack langsung dari database.</p>
+                                    <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl group-hover:scale-110 transition-transform">
+                                        <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                                    <span class="text-slate-500">NonAktif = 0 &amp; AvgSales = 0</span>
+                                    <span class="text-amber-600 font-semibold group-hover:underline">Lihat &rarr;</span>
                                 </div>
                             </div>
-                            <div class="flex flex-wrap items-center gap-2 bg-white/15 border border-white/20 rounded-xl p-2.5 text-xs shrink-0">
-                                <div>
-                                    <span class="block text-[10px] text-teal-100 font-semibold">Batas Near Exp (Hari)</span>
-                                    <input type="text" inputmode="numeric" data-num-format="int" id="inv-cfg-near-exp" min="1" value="90" onchange="updateInventoryThresholds()" class="w-16 mt-0.5 px-2 py-1 rounded-lg bg-white text-slate-900 font-bold text-xs tabular-nums">
+
+                            <div onclick="applyInvPmQuickFilter('OOS_DM')" class="cursor-pointer group bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-rose-400 hover:shadow-md transition-all">
+                                <div class="flex items-start justify-between">
+                                    <div>
+                                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">SKU OOS di DM</p>
+                                        <h3 id="inv-pm-kpi-oos-dm" class="text-2xl font-bold text-rose-600 mt-1">0</h3>
+                                    </div>
+                                    <div class="p-2.5 bg-rose-50 text-rose-600 rounded-xl group-hover:scale-110 transition-transform">
+                                        <i data-lucide="warehouse" class="w-5 h-5"></i>
+                                    </div>
                                 </div>
-                                <div>
-                                    <span class="block text-[10px] text-teal-100 font-semibold">Dead Stock (Hari)</span>
-                                    <input type="text" inputmode="numeric" data-num-format="int" id="inv-cfg-dead-days" min="1" value="90" onchange="updateInventoryThresholds()" class="w-16 mt-0.5 px-2 py-1 rounded-lg bg-white text-slate-900 font-bold text-xs tabular-nums">
+                                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                                    <span class="text-slate-500">QtyDM = 0 &amp; AvgSales &gt; 0</span>
+                                    <span class="text-rose-600 font-semibold group-hover:underline">Lihat &rarr;</span>
                                 </div>
-                                <div>
-                                    <span class="block text-[10px] text-teal-100 font-semibold">Over DOI (Hari)</span>
-                                    <input type="text" inputmode="numeric" data-num-format="int" id="inv-cfg-over-doi" min="1" value="90" onchange="updateInventoryThresholds()" class="w-16 mt-0.5 px-2 py-1 rounded-lg bg-white text-slate-900 font-bold text-xs tabular-nums">
+                            </div>
+
+                            <div onclick="applyInvPmQuickFilter('OOS_PM')" class="cursor-pointer group bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-orange-400 hover:shadow-md transition-all">
+                                <div class="flex items-start justify-between">
+                                    <div>
+                                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">SKU OOS di PM</p>
+                                        <h3 id="inv-pm-kpi-oos-pm" class="text-2xl font-bold text-orange-600 mt-1">0</h3>
+                                    </div>
+                                    <div class="p-2.5 bg-orange-50 text-orange-600 rounded-xl group-hover:scale-110 transition-transform">
+                                        <i data-lucide="store" class="w-5 h-5"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                                    <span class="text-slate-500">QtyPM = 0 &amp; AvgSales &gt; 0</span>
+                                    <span class="text-orange-600 font-semibold group-hover:underline">Lihat &rarr;</span>
+                                </div>
+                            </div>
+
+                            <div onclick="applyInvPmQuickFilter('NEED_REORDER')" class="cursor-pointer group bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-indigo-400 hover:shadow-md transition-all">
+                                <div class="flex items-start justify-between">
+                                    <div>
+                                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Perlu Re-Order PM &rarr; DM</p>
+                                        <h3 id="inv-pm-kpi-reorder" class="text-2xl font-bold text-indigo-600 mt-1">0</h3>
+                                    </div>
+                                    <div class="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl group-hover:scale-110 transition-transform">
+                                        <i data-lucide="truck" class="w-5 h-5"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                                    <span class="text-slate-500">QtyPM &lt; Min, QtyDM &gt; 0 &amp; Sales &gt; 0</span>
+                                    <span class="text-indigo-600 font-semibold group-hover:underline">Lihat &rarr;</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Secondary Analytics Grid -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="flex items-center gap-2">
+                                        <i data-lucide="clock" class="w-5 h-5 text-rose-500"></i>
+                                        <h3 class="text-sm font-bold text-slate-800">Monitoring Masa Kadaluarsa (Expired)</h3>
+                                    </div>
+                                    <span class="text-xs text-slate-400">Klik kartu untuk filter</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-3">
+                                    <div onclick="applyInvPmQuickFilter('EXP_1M')" class="cursor-pointer bg-rose-50/70 hover:bg-rose-100/80 border border-rose-200 rounded-xl p-3.5 transition-all">
+                                        <p class="text-xs font-semibold text-rose-700">Expired &lt; 1 Bln</p>
+                                        <p id="inv-pm-kpi-exp-1m" class="text-xl font-bold text-rose-800 mt-1">0</p>
+                                        <p class="text-[11px] text-rose-600 mt-0.5">&le; 30 Hari / Lewat</p>
+                                    </div>
+                                    <div onclick="applyInvPmQuickFilter('EXP_6M')" class="cursor-pointer bg-amber-50/70 hover:bg-amber-100/80 border border-amber-200 rounded-xl p-3.5 transition-all">
+                                        <p class="text-xs font-semibold text-amber-700">Near Exp &lt; 6 Bln</p>
+                                        <p id="inv-pm-kpi-exp-6m" class="text-xl font-bold text-amber-800 mt-1">0</p>
+                                        <p class="text-[11px] text-amber-600 mt-0.5">31 - 180 Hari</p>
+                                    </div>
+                                    <div onclick="applyInvPmQuickFilter('EXP_12M')" class="cursor-pointer bg-sky-50/70 hover:bg-sky-100/80 border border-sky-200 rounded-xl p-3.5 transition-all">
+                                        <p class="text-xs font-semibold text-sky-700">Pengawasan &lt; 12 Bln</p>
+                                        <p id="inv-pm-kpi-exp-12m" class="text-xl font-bold text-sky-800 mt-1">0</p>
+                                        <p class="text-[11px] text-sky-600 mt-0.5">181 - 365 Hari</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="flex items-center gap-2">
+                                        <i data-lucide="trending-up" class="w-5 h-5 text-emerald-600"></i>
+                                        <h3 class="text-sm font-bold text-slate-800">Klasifikasi Product Moving (Pareto Sales)</h3>
+                                    </div>
+                                    <span class="text-xs text-slate-400">Berdasarkan Kontribusi Sales</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-3">
+                                    <div onclick="applyInvPmQuickFilter('FAST_MOVING')" class="cursor-pointer bg-emerald-50/70 hover:bg-emerald-100/80 border border-emerald-200 rounded-xl p-3.5 transition-all">
+                                        <p class="text-xs font-semibold text-emerald-700">Fast Moving</p>
+                                        <p id="inv-pm-kpi-fast" class="text-xl font-bold text-emerald-800 mt-1">0</p>
+                                        <p class="text-[11px] text-emerald-600 mt-0.5">Top 80% Kontribusi</p>
+                                    </div>
+                                    <div onclick="applyInvPmQuickFilter('SLOW_MOVING')" class="cursor-pointer bg-blue-50/70 hover:bg-blue-100/80 border border-blue-200 rounded-xl p-3.5 transition-all">
+                                        <p class="text-xs font-semibold text-blue-700">Slow Moving</p>
+                                        <p id="inv-pm-kpi-slow" class="text-xl font-bold text-blue-800 mt-1">0</p>
+                                        <p class="text-[11px] text-blue-600 mt-0.5">Sisa 20% Kontribusi</p>
+                                    </div>
+                                    <div onclick="applyInvPmQuickFilter('NON_MOVING')" class="cursor-pointer bg-slate-100 hover:bg-slate-200/80 border border-slate-300 rounded-xl p-3.5 transition-all">
+                                        <p class="text-xs font-semibold text-slate-700">Non Moving</p>
+                                        <p id="inv-pm-kpi-non" class="text-xl font-bold text-slate-800 mt-1">0</p>
+                                        <p class="text-[11px] text-slate-600 mt-0.5">Ada Stock, AvgSales=0</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data List View Section -->
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="p-4 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-slate-50/60">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <div class="relative">
+                                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                        <input type="text" id="inv-pm-search-input" placeholder="Cari Kode, Barcode, Nama Barang..." class="pl-9 pr-4 py-2 text-sm bg-white border border-slate-300 rounded-xl w-64 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                    </div>
+
+                                    <select id="inv-pm-category-filter" class="py-2 px-3 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none font-medium text-slate-700">
+                                        <option value="ALL">Semua Kriteria (0 SKU)</option>
+                                        <option value="AKTIF_NO_SALES">SKU Aktif (No Sales)</option>
+                                        <option value="OOS_DM">OOS di DM (QtyDM=0, Sales&gt;0)</option>
+                                        <option value="OOS_PM">OOS di PM (QtyPM=0, Sales&gt;0)</option>
+                                        <option value="NEED_REORDER">Perlu Re-Order PM ke DM</option>
+                                        <option value="EXP_1M">Expired &lt; 1 Bulan</option>
+                                        <option value="EXP_6M">Near Expired &lt; 6 Bulan</option>
+                                        <option value="EXP_12M">Pengawasan &lt; 12 Bulan</option>
+                                        <option value="FAST_MOVING">Fast Moving (80% Sales)</option>
+                                        <option value="SLOW_MOVING">Slow Moving (20% Sales)</option>
+                                        <option value="NON_MOVING">Non Moving (Stock &gt; 0, Sales=0)</option>
+                                    </select>
+
+                                    <button id="inv-pm-reset-filter-btn" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-2 rounded-lg hover:bg-slate-200/60 transition-colors">
+                                        Reset Filter
+                                    </button>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span id="inv-pm-selected-badge" class="hidden px-2.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold">
+                                        0 SKU Dipilih
+                                    </span>
+                                    <button id="inv-pm-clear-selection-btn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition">
+                                        Batal Pilih
+                                    </button>
+                                    <!-- Auto muncul saat pilih Perlu Re-Order PM ke DM -->
+                                    <button id="inv-pm-transfer-qc-btn" type="button" class="hidden inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow-sm transition-all active:scale-95">
+                                        <i data-lucide="send" class="w-4 h-4"></i>
+                                        <span id="inv-pm-transfer-qc-label">Transfer to QC</span>
+                                    </button>
+                                    <button id="inv-pm-export-excel-btn" type="button" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition-all active:scale-95">
+                                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                                        <span id="inv-pm-export-excel-label">Export Excel (Text Format)</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto max-h-[560px]">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="bg-slate-100 sticky top-0 z-10 text-[11px] font-bold uppercase text-slate-600 tracking-wider border-b border-slate-200">
+                                        <tr>
+                                            <th class="py-3 px-3 w-10 text-center">
+                                                <input type="checkbox" id="inv-pm-select-all-checkbox" title="Pilih semua item yang tampil pada filter ini" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                                            </th>
+                                            <th class="py-3 px-3">KodeItem</th>
+                                            <th class="py-3 px-3">BarcodeInter</th>
+                                            <th class="py-3 px-3 min-w-[200px]">NamaBarang</th>
+                                            <th class="py-3 px-3">Brand / Cat</th>
+                                            <th class="py-3 px-3 text-right">HargaJual</th>
+                                            <th class="py-3 px-3 text-center">Status</th>
+                                            <th class="py-3 px-3">ExpiredDate</th>
+                                            <th class="py-3 px-3 text-right bg-indigo-50/50">QtyDM</th>
+                                            <th class="py-3 px-3 text-right bg-indigo-50/50">QtyPM</th>
+                                            <th class="py-3 px-3 text-right">QtyOutlet</th>
+                                            <th class="py-3 px-3 text-right">AvgSales (Month)</th>
+                                            <th class="py-3 px-3 text-right">AvgSales (Hari)</th>
+                                            <th class="py-3 px-3 text-right">DOI PM (Hari)</th>
+                                            <th class="py-3 px-3 text-center">Moving</th>
+                                            <th class="py-3 px-3 text-right bg-amber-50/60">Min PM</th>
+                                            <th class="py-3 px-3 text-right bg-amber-50/60">Max PM</th>
+                                            <th class="py-3 px-3 text-right bg-emerald-50/70 text-emerald-800">Re-Order (PM&rarr;DM)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="inv-pm-table-body" class="divide-y divide-slate-100 text-xs text-slate-700">
+                                        <tr>
+                                            <td colspan="18" class="py-16 text-center text-slate-400">
+                                                <div class="flex flex-col items-center justify-center gap-2">
+                                                    <i data-lucide="folder-search" class="w-10 h-10 text-slate-300"></i>
+                                                    <p class="text-sm font-medium text-slate-600">Pilih folder komputer yang berisi file "Kay report purchasing"</p>
+                                                    <p class="text-xs">Klik tombol <b>"Pilih Folder Data"</b> di kanan atas untuk memuat data.</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+                                <div id="inv-pm-pagination-info">Menampilkan 0 dari 0 SKU</div>
+                                <div class="flex items-center gap-2">
+                                    <button id="inv-pm-prev-btn" type="button" disabled class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium disabled:opacity-40 hover:bg-slate-50">Sebelumnya</button>
+                                    <span id="inv-pm-page-indicator" class="font-semibold px-2">Halaman 1</span>
+                                    <button id="inv-pm-next-btn" type="button" disabled class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium disabled:opacity-40 hover:bg-slate-50">Berikutnya</button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 8 Kartu Kontrol Audit Inventory (Klik untuk Filter) -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
-                        <button type="button" onclick="setInventoryControlTab('MINUS')" id="inv-card-MINUS"
-                            class="text-left p-3 rounded-2xl bg-white border-2 border-slate-200/80 hover:border-rose-400 shadow-sm transition">
-                            <div class="text-[11px] font-bold text-rose-600 uppercase">Stock Minus</div>
-                            <div id="inv-stat-minus" class="text-xl font-black text-slate-900 tabular-nums mt-1">0</div>
-                            <div class="text-[10px] text-slate-400">Qty &lt; 0</div>
-                        </button>
-                        <button type="button" onclick="setInventoryControlTab('OVER')" id="inv-card-OVER"
-                            class="text-left p-3 rounded-2xl bg-white border-2 border-slate-200/80 hover:border-amber-400 shadow-sm transition">
-                            <div class="text-[11px] font-bold text-amber-600 uppercase">Over Stock</div>
-                            <div id="inv-stat-over" class="text-xl font-black text-slate-900 tabular-nums mt-1">0</div>
-                            <div class="text-[10px] text-slate-400">&gt; Max / Over DOI</div>
-                        </button>
-                        <button type="button" onclick="setInventoryControlTab('DEAD')" id="inv-card-DEAD"
-                            class="text-left p-3 rounded-2xl bg-white border-2 border-slate-200/80 hover:border-slate-500 shadow-sm transition">
-                            <div class="text-[11px] font-bold text-slate-700 uppercase">Dead Stock</div>
-                            <div id="inv-stat-dead" class="text-xl font-black text-slate-900 tabular-nums mt-1">0</div>
-                            <div class="text-[10px] text-slate-400">Tidak bergerak</div>
-                        </button>
-                        <button type="button" onclick="setInventoryControlTab('EXPIRED')" id="inv-card-EXPIRED"
-                            class="text-left p-3 rounded-2xl bg-white border-2 border-slate-200/80 hover:border-pink-400 shadow-sm transition">
-                            <div class="text-[11px] font-bold text-pink-600 uppercase">Expired Date</div>
-                            <div id="inv-stat-expired" class="text-xl font-black text-slate-900 tabular-nums mt-1">0</div>
-                            <div class="text-[10px] text-slate-400">Exp &amp; Near Exp</div>
-                        </button>
-                        <button type="button" onclick="setInventoryControlTab('DOI')" id="inv-card-DOI"
-                            class="text-left p-3 rounded-2xl bg-white border-2 border-slate-200/80 hover:border-indigo-400 shadow-sm transition">
-                            <div class="text-[11px] font-bold text-indigo-600 uppercase">Monitor DOI</div>
-                            <div id="inv-stat-doi" class="text-xl font-black text-slate-900 tabular-nums mt-1">0</div>
-                            <div class="text-[10px] text-slate-400">Low / High DOI</div>
-                        </button>
-                        <button type="button" onclick="setInventoryControlTab('FIFO')" id="inv-card-FIFO"
-                            class="text-left p-3 rounded-2xl bg-white border-2 border-slate-200/80 hover:border-emerald-400 shadow-sm transition">
-                            <div class="text-[11px] font-bold text-emerald-600 uppercase">Kontrol FIFO</div>
-                            <div id="inv-stat-fifo" class="text-xl font-black text-slate-900 tabular-nums mt-1">0</div>
-                            <div class="text-[10px] text-slate-400">Antrian Batch/Exp</div>
-                        </button>
-                        <button type="button" onclick="setInventoryControlTab('DOUBLE_SKU')" id="inv-card-DOUBLE_SKU"
-                            class="text-left p-3 rounded-2xl bg-white border-2 border-slate-200/80 hover:border-purple-400 shadow-sm transition">
-                            <div class="text-[11px] font-bold text-purple-600 uppercase">Double SKU</div>
-                            <div id="inv-stat-double" class="text-xl font-black text-slate-900 tabular-nums mt-1">0</div>
-                            <div class="text-[10px] text-slate-400">Duplikat SKU/Barcode</div>
-                        </button>
-                        <button type="button" onclick="setInventoryControlTab('NO_RACK')" id="inv-card-NO_RACK"
-                            class="text-left p-3 rounded-2xl bg-white border-2 border-slate-200/80 hover:border-orange-400 shadow-sm transition">
-                            <div class="text-[11px] font-bold text-orange-600 uppercase">SKU No Rack</div>
-                            <div id="inv-stat-norack" class="text-xl font-black text-slate-900 tabular-nums mt-1">0</div>
-                            <div class="text-[10px] text-slate-400">Belum ada lokasi</div>
-                        </button>
-                    </div>
-
-                    <!-- Filter Bar -->
-                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
-                            <button type="button" onclick="setInventoryControlTab('ALL')" id="inv-tab-btn-ALL"
-                                class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition bg-teal-600 text-white border-teal-600">Semua SKU</button>
-                            <div class="relative flex-1 min-w-[200px]">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                                    <i data-lucide="search" class="w-4 h-4"></i>
+                    <!-- ============================================== -->
+                    <!-- TAB 2: MONITORING STOCK DEFECT                 -->
+                    <!-- ============================================== -->
+                    <div id="inv-tab-panel-defect" class="hidden space-y-5">
+                        <!-- Source File Config & Status -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <div class="p-3.5 rounded-xl bg-rose-50/50 border border-rose-200/80 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-bold text-rose-700 uppercase">File 1: Daftar Barang Defect</span>
+                                    <span id="inv-def-file1-status" class="text-[11px] font-semibold text-slate-500">Belum dimuat</span>
                                 </div>
-                                <input type="text" id="inv-search-input" oninput="renderInventoryControlView()"
-                                    placeholder="Cari SKU, Nama Barang, Brand, Rack..."
-                                    class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <input type="text" id="inv-def-file1-keyword" value="RptIN_LprDaftarBarang Defect" class="flex-1 min-w-[200px] px-2.5 py-1.5 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                                    <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+                                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                        <span>Pilih File</span>
+                                        <input type="file" id="inv-def-manual-file1" accept=".xlsx,.xls,.csv" class="hidden">
+                                    </label>
+                                </div>
                             </div>
-                            <select id="inv-brand-filter" onchange="renderInventoryControlView()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-700">
-                                <option value="ALL">Semua Brand</option>
-                            </select>
+
+                            <div class="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-200/80 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-bold text-indigo-700 uppercase">File 2: Avg Sales (Kay report purchasing)</span>
+                                    <span id="inv-def-file2-status" class="text-[11px] font-semibold text-slate-500">Belum dimuat</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <input type="text" id="inv-def-file2-keyword" value="Kay report purchasing" class="flex-1 min-w-[200px] px-2.5 py-1.5 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                    <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+                                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                        <span>Pilih File</span>
+                                        <input type="file" id="inv-def-manual-file2" accept=".xlsx,.xls,.csv" class="hidden">
+                                    </label>
+                                </div>
+                            </div>
                         </div>
-                        <div id="inv-active-tab-desc" class="text-xs font-semibold text-slate-500"></div>
+
+                        <!-- Defect KPI Cards -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total SKU Defect</p>
+                                <h3 id="inv-def-kpi-total-sku" class="text-2xl font-bold text-slate-900 mt-1">0</h3>
+                            </div>
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Qty Defect</p>
+                                <h3 id="inv-def-kpi-total-qty" class="text-2xl font-bold text-rose-600 mt-1">0</h3>
+                            </div>
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">SKU Ada Avg Sales</p>
+                                <h3 id="inv-def-kpi-with-sales" class="text-2xl font-bold text-emerald-600 mt-1">0</h3>
+                            </div>
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">SKU Tanpa Avg Sales</p>
+                                <h3 id="inv-def-kpi-no-sales" class="text-2xl font-bold text-amber-600 mt-1">0</h3>
+                            </div>
+                        </div>
+
+                        <!-- Defect List View -->
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/60">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <div class="relative">
+                                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                        <input type="text" id="inv-def-search-input" placeholder="Cari SKU atau Nama Barang..." class="pl-9 pr-4 py-2 text-sm bg-white border border-slate-300 rounded-xl w-64 focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                                    </div>
+                                    <select id="inv-def-filter" class="py-2 px-3 text-sm bg-white border border-slate-300 rounded-xl font-medium text-slate-700 focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                                        <option value="ALL">Semua SKU Defect</option>
+                                        <option value="HAS_SALES">Memiliki Avg Sales (&gt; 0)</option>
+                                        <option value="NO_SALES">Tanpa Avg Sales (= 0)</option>
+                                        <option value="DOI_LE_30">DOI &le; 30 Hari</option>
+                                        <option value="DOI_GT_30">DOI &gt; 30 Hari</option>
+                                    </select>
+                                </div>
+                                <button id="inv-def-export-btn" type="button" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition">
+                                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                                    <span>Export Excel Defect (Text Format)</span>
+                                </button>
+                            </div>
+
+                            <div class="overflow-x-auto max-h-[560px]">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="bg-slate-100 sticky top-0 z-10 text-[11px] font-bold uppercase text-slate-600 tracking-wider border-b border-slate-200">
+                                        <tr>
+                                            <th class="py-3 px-4">SKU</th>
+                                            <th class="py-3 px-4 min-w-[240px]">Nama Barang</th>
+                                            <th class="py-3 px-4 text-right bg-rose-50/60 text-rose-800">Qty Defect</th>
+                                            <th class="py-3 px-4 text-right">Avg Sales (Month)</th>
+                                            <th class="py-3 px-4 text-right bg-indigo-50/50 text-indigo-800">Avg Sales (Hari)</th>
+                                            <th class="py-3 px-4 text-right bg-amber-50/60 text-amber-800">DOI (Hari)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="inv-def-table-body" class="divide-y divide-slate-100 text-xs text-slate-700">
+                                        <tr>
+                                            <td colspan="6" class="py-16 text-center text-slate-400">
+                                                Pilih folder komputer yang berisi file <b>"RptIN_LprDaftarBarang Defect"</b> dan <b>"Kay report purchasing"</b>.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+                                <div id="inv-def-pagination-info">Menampilkan 0 dari 0 SKU</div>
+                                <div class="flex items-center gap-2">
+                                    <button id="inv-def-prev-btn" type="button" disabled class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium disabled:opacity-40 hover:bg-slate-50">Sebelumnya</button>
+                                    <span id="inv-def-page-indicator" class="font-semibold px-2">Halaman 1</span>
+                                    <button id="inv-def-next-btn" type="button" disabled class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium disabled:opacity-40 hover:bg-slate-50">Berikutnya</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Main Audit Table -->
-                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                        <div class="overflow-x-auto overflow-y-auto max-h-[250px]">
-                            <table class="w-full text-left border-collapse">
-                                <thead class="sticky top-0 z-10 bg-slate-50 shadow-[0_1px_0_0_rgba(226,232,240,0.9)]">
-                                    <tr id="inv-table-head-row" class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
-                                        <th class="py-3.5 px-4">SKU &amp; Produk</th>
-                                        <th class="py-3.5 px-3">No. Rack</th>
-                                        <th class="py-3.5 px-3 text-right">Stock</th>
-                                        <th class="py-3.5 px-3 text-right">Min / Max</th>
-                                        <th class="py-3.5 px-3 text-right">Avg Out/Hr</th>
-                                        <th class="py-3.5 px-3 text-right">DOI</th>
-                                        <th class="py-3.5 px-3">Exp / FIFO Batch</th>
-                                        <th class="py-3.5 px-4">Status Audit</th>
-                                        <th class="py-3.5 px-4 text-right">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="inv-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
-                            </table>
+                    <!-- ============================================== -->
+                    <!-- TAB 3: MONITORING STOCK PACKAGING              -->
+                    <!-- ============================================== -->
+                    <div id="inv-tab-panel-packaging" class="hidden space-y-5">
+                        <!-- Source File Config & Parameter -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                <div class="p-3.5 rounded-xl bg-teal-50/50 border border-teal-200/80 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-teal-700 uppercase">File 1: Daftar Barang Packaging</span>
+                                        <span id="inv-pkg-file1-status" class="text-[11px] font-semibold text-slate-500">Belum dimuat</span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <input type="text" id="inv-pkg-file1-keyword" value="RptIN_LprDaftarBarang Packaging" class="flex-1 min-w-[200px] px-2.5 py-1.5 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                                        <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-teal-50 text-teal-700 border border-teal-200 text-xs font-semibold transition">
+                                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                            <span>Pilih File</span>
+                                            <input type="file" id="inv-pkg-manual-file1" accept=".xlsx,.xls,.csv" class="hidden">
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-cyan-50/50 border border-cyan-200/80 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-cyan-700 uppercase">File 2: Summary Transaksi (RptIN_LprTransaksi)</span>
+                                        <span id="inv-pkg-file2-status" class="text-[11px] font-semibold text-slate-500">Belum dimuat</span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <input type="text" id="inv-pkg-file2-keyword" value="RptIN_LprTransaksi" class="flex-1 min-w-[200px] px-2.5 py-1.5 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                                        <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-cyan-50 text-cyan-700 border border-cyan-200 text-xs font-semibold transition">
+                                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                            <span>Pilih File</span>
+                                            <input type="file" id="inv-pkg-manual-file2" accept=".xlsx,.xls,.csv" class="hidden">
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                                <div class="text-xs text-slate-500" id="inv-pkg-period-hint">
+                                    Pembagi rata-rata pemakaian bulanan dihitung dari total <b>Summary Qty / Jumlah Bulan Periode</b>.
+                                </div>
+                                <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+                                    <label for="inv-pkg-period-months" class="text-xs font-semibold text-slate-700">Periode Data Transaksi (Bulan):</label>
+                                    <input type="number" id="inv-pkg-period-months" value="1" min="0.1" step="0.5" class="w-16 px-2 py-1 text-xs font-bold text-center bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                                    <button id="inv-pkg-recalc-btn" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg transition">Hitung Ulang</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Packaging KPI Cards -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total SKU Packaging</p>
+                                <h3 id="inv-pkg-kpi-total-sku" class="text-2xl font-bold text-slate-900 mt-1">0</h3>
+                            </div>
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Stock Packaging</p>
+                                <h3 id="inv-pkg-kpi-total-qty" class="text-2xl font-bold text-teal-600 mt-1">0</h3>
+                            </div>
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">SKU Ada Pemakaian</p>
+                                <h3 id="inv-pkg-kpi-with-usage" class="text-2xl font-bold text-indigo-600 mt-1">0</h3>
+                            </div>
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Stok Kritis (DOI &lt; 1 Bln)</p>
+                                <h3 id="inv-pkg-kpi-low-doi" class="text-2xl font-bold text-rose-600 mt-1">0</h3>
+                            </div>
+                        </div>
+
+                        <!-- Packaging List View -->
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/60">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <div class="relative">
+                                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                        <input type="text" id="inv-pkg-search-input" placeholder="Cari SKU atau Nama Barang..." class="pl-9 pr-4 py-2 text-sm bg-white border border-slate-300 rounded-xl w-64 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                                    </div>
+                                    <select id="inv-pkg-filter" class="py-2 px-3 text-sm bg-white border border-slate-300 rounded-xl font-medium text-slate-700 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                                        <option value="ALL">Semua SKU Packaging</option>
+                                        <option value="HAS_USAGE">Ada Pemakaian (&gt; 0)</option>
+                                        <option value="NO_USAGE">Tanpa Pemakaian (= 0)</option>
+                                        <option value="LOW_DOI">DOI &lt; 1 Bulan</option>
+                                        <option value="OOS">Stock Kosong (= 0)</option>
+                                    </select>
+                                </div>
+                                <button id="inv-pkg-export-btn" type="button" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition">
+                                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                                    <span>Export Excel Packaging (Text Format)</span>
+                                </button>
+                            </div>
+
+                            <div class="overflow-x-auto max-h-[560px]">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="bg-slate-100 sticky top-0 z-10 text-[11px] font-bold uppercase text-slate-600 tracking-wider border-b border-slate-200">
+                                        <tr>
+                                            <th class="py-3 px-4">SKU</th>
+                                            <th class="py-3 px-4 min-w-[240px]">Nama Barang</th>
+                                            <th class="py-3 px-4 text-right bg-teal-50/60 text-teal-800">Qty Stock</th>
+                                            <th class="py-3 px-4 text-right">Summary Qty</th>
+                                            <th class="py-3 px-4 text-right bg-indigo-50/50 text-indigo-800">Avg Pemakaian (Month)</th>
+                                            <th class="py-3 px-4 text-right bg-amber-50/60 text-amber-800">DOI (Month)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="inv-pkg-table-body" class="divide-y divide-slate-100 text-xs text-slate-700">
+                                        <tr>
+                                            <td colspan="6" class="py-16 text-center text-slate-400">
+                                                Pilih folder komputer yang berisi file <b>"RptIN_LprDaftarBarang Packaging"</b> dan <b>"RptIN_LprTransaksi"</b>.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+                                <div id="inv-pkg-pagination-info">Menampilkan 0 dari 0 SKU</div>
+                                <div class="flex items-center gap-2">
+                                    <button id="inv-pkg-prev-btn" type="button" disabled class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium disabled:opacity-40 hover:bg-slate-50">Sebelumnya</button>
+                                    <span id="inv-pkg-page-indicator" class="font-semibold px-2">Halaman 1</span>
+                                    <button id="inv-pkg-next-btn" type="button" disabled class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium disabled:opacity-40 hover:bg-slate-50">Berikutnya</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============================================== -->
+                    <!-- TAB 4: MONITORING STOCK CONSUMABLE (KOSONG)    -->
+                    <!-- ============================================== -->
+                    <div id="inv-tab-panel-consumable" class="hidden">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 px-6 text-center">
+                            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                                <i data-lucide="layers" class="w-8 h-8"></i>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-800">Monitoring stock Consumable</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-md mx-auto">Halaman Monitoring stock Consumable sementara dikosongkan.</p>
                         </div>
                     </div>
                 </div>
@@ -22513,33 +22973,1669 @@ function doPost(e) {
         }
 
         // ==========================================
-        // MODUL INVENTORY CONTROL (AUDIT DATABASE SKU)
+        // MODUL INVENTORY MONITORING (4 TAB)
         // ==========================================
-        let currentInventoryControlTab = 'ALL';
+        const invMonState = {
+            initialized: false,
+            activeTab: 'pm_dm',
+            selectedDirHandle: null,
+            fallbackFolderFiles: [],
+            folderLabel: '',
+            pm: {
+                rawProducts: [],
+                processedProducts: [],
+                filteredProducts: [],
+                selectedKeys: new Set(),
+                currentPage: 1,
+                rowsPerPage: 50,
+                avgSalesBySku: new Map(),
+                fileName: '',
+                metaText: ''
+            },
+            defect: {
+                rawItems: [],
+                rows: [],
+                filteredRows: [],
+                currentPage: 1,
+                rowsPerPage: 50,
+                fileName: '',
+                avgSourceName: ''
+            },
+            packaging: {
+                rawItems: [],
+                trxMap: new Map(),
+                detectedMonths: null,
+                rows: [],
+                filteredRows: [],
+                currentPage: 1,
+                rowsPerPage: 50,
+                file1Name: '',
+                file2Name: ''
+            }
+        };
+
+        function invCleanCodeText(val) {
+            if (val === null || val === undefined) return '';
+            return String(val).trim().replace(/^'+/, '').trim();
+        }
+
+        function invParseNumeric(val) {
+            if (val === null || val === undefined || val === '') return 0;
+            if (typeof val === 'number') return isNaN(val) ? 0 : val;
+            let str = String(val).trim().replace(/rp/gi, '').replace(/\s+/g, '');
+            if (!str) return 0;
+            if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(str)) {
+                str = str.replace(/\./g, '').replace(',', '.');
+            } else if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(str)) {
+                str = str.replace(/,/g, '');
+            } else {
+                str = str.replace(/,/g, '.').replace(/[^0-9.-]+/g, '');
+            }
+            const num = parseFloat(str);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function invParseExcelDate(val) {
+            if (!val) return null;
+            if (val instanceof Date && !isNaN(val)) return val;
+            if (typeof val === 'number' && val > 20000) {
+                const utcDays = Math.floor(val - 25569);
+                return new Date(utcDays * 86400 * 1000);
+            }
+            const str = String(val).trim().replace(/^'+/, '');
+            if (!str) return null;
+            const dmyMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+            if (dmyMatch) {
+                const day = parseInt(dmyMatch[1], 10);
+                const month = parseInt(dmyMatch[2], 10) - 1;
+                let year = parseInt(dmyMatch[3], 10);
+                if (year < 100) year += 2000;
+                const dt = new Date(year, month, day);
+                if (!isNaN(dt)) return dt;
+            }
+            const parsed = new Date(str);
+            return isNaN(parsed) ? null : parsed;
+        }
+
+        function invFormatDateID(dateObj) {
+            if (!dateObj) return '-';
+            return dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function showInvBanner(message, type = 'info') {
+            const banner = document.getElementById('inv-pm-status-banner');
+            const text = document.getElementById('inv-pm-status-text');
+            const icon = document.getElementById('inv-pm-status-icon');
+            if (!banner || !text) return;
+
+            banner.className = 'rounded-xl p-4 border flex items-center justify-between transition-all ';
+            if (type === 'success') {
+                banner.className += 'bg-emerald-50 border-emerald-200 text-emerald-800';
+                if (icon) icon.setAttribute('data-lucide', 'check-circle-2');
+            } else if (type === 'error') {
+                banner.className += 'bg-rose-50 border-rose-200 text-rose-800';
+                if (icon) icon.setAttribute('data-lucide', 'alert-triangle');
+            } else {
+                banner.className += 'bg-indigo-50 border-indigo-200 text-indigo-800';
+                if (icon) icon.setAttribute('data-lucide', 'info');
+            }
+            text.textContent = message;
+            banner.classList.remove('hidden');
+            refreshLucideIcons(banner);
+        }
+
+        function switchInventoryMainTab(tab) {
+            const validTabs = ['pm_dm', 'defect', 'packaging', 'consumable'];
+            invMonState.activeTab = validTabs.includes(tab) ? tab : 'pm_dm';
+
+            const metaMap = {
+                pm_dm: { title: 'Monitoring stock PM-DM', subtitle: 'Analisis Key Report Purchasing (DM & PM)' },
+                defect: { title: 'Monitoring stock Defect', subtitle: 'Stok Barang Defect, Avg Sales (Hari) & DOI (Hari)' },
+                packaging: { title: 'Monitoring Stock Packaging', subtitle: 'Stok Packaging, Summary Transaksi, Avg Pemakaian & DOI (Month)' },
+                consumable: { title: 'Monitoring stock Consumable', subtitle: 'Monitoring Stock Consumable' }
+            };
+
+            const titleEl = document.getElementById('inv-main-title');
+            const subEl = document.getElementById('inv-main-subtitle');
+            const activeMeta = metaMap[invMonState.activeTab];
+            if (titleEl) titleEl.textContent = activeMeta.title;
+            if (subEl) subEl.textContent = activeMeta.subtitle;
+
+            validTabs.forEach(t => {
+                const btn = document.getElementById(`inv-main-tab-${t}`);
+                const panel = document.getElementById(`inv-tab-panel-${t}`);
+                const isActive = t === invMonState.activeTab;
+                if (panel) panel.classList.toggle('hidden', !isActive);
+                if (btn) {
+                    btn.className = isActive
+                        ? 'flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-indigo-600 text-white shadow-sm'
+                        : 'flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100';
+                }
+            });
+
+            if (invMonState.activeTab === 'defect') {
+                recomputeInvDefectRows();
+            } else if (invMonState.activeTab === 'packaging') {
+                recomputeInvPackagingRows();
+            }
+            refreshLucideIcons(document.getElementById('view-inventory'));
+        }
+
+        function updateInvFolderStatusPills() {
+            const setPill = (id, label, fileName) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (fileName) {
+                    el.textContent = `${label}: OK (${fileName})`;
+                    el.className = 'px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+                } else {
+                    el.textContent = `${label}: -`;
+                    el.className = 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 border border-slate-200';
+                }
+            };
+            setPill('inv-file-pill-kay', 'Kay report purchasing', invMonState.pm.fileName || invMonState.defect.avgSourceName);
+            setPill('inv-file-pill-defect', 'LprDaftarBarang Defect', invMonState.defect.fileName);
+            setPill('inv-file-pill-pkg', 'LprDaftarBarang Packaging', invMonState.packaging.file1Name);
+            setPill('inv-file-pill-trx', 'RptIN_LprTransaksi', invMonState.packaging.file2Name);
+        }
+
+        async function invReadWorkbookRows(arrayBuffer) {
+            if (typeof XLSX === 'undefined' && typeof ensureXlsxLibraryLoaded === 'function') {
+                await ensureXlsxLibraryLoaded();
+            }
+            if (typeof XLSX === 'undefined') {
+                throw new Error('Library SheetJS (XLSX) belum siap.');
+            }
+            const data = new Uint8Array(arrayBuffer);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            return XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+        }
+
+        // ==========================================
+        // TAB 1: MONITORING STOCK PM-DM
+        // ==========================================
+        async function parseInvPmExcelBuffer(arrayBuffer, fileName, folderLabel = '', options = {}) {
+            try {
+                const rows = await invReadWorkbookRows(arrayBuffer);
+                let headerRowIdx = -1;
+                for (let i = 0; i < Math.min(25, rows.length); i++) {
+                    const rowStr = rows[i].map(c => String(c).trim().toLowerCase());
+                    if (rowStr.includes('kodeitem') && rowStr.includes('namabarang')) {
+                        headerRowIdx = i;
+                        break;
+                    }
+                }
+
+                if (headerRowIdx === -1) {
+                    if (!options.silentIfMissing) {
+                        showInvBanner(`Header "KodeItem" dan "NamaBarang" tidak ditemukan pada file "${fileName}".`, 'error');
+                    }
+                    return false;
+                }
+
+                const headers = rows[headerRowIdx].map(h => String(h).trim().toLowerCase());
+                const getColIdx = (name) => headers.indexOf(name.toLowerCase());
+
+                const idxBrand = getColIdx('Brand');
+                const idxCategory = getColIdx('Category');
+                const idxKode = getColIdx('KodeItem');
+                const idxBarcode = getColIdx('BarcodeInter');
+                const idxExpired = getColIdx('ExpiredDate');
+                const idxNama = getColIdx('NamaBarang');
+                const idxHarga = getColIdx('HargaJual');
+                const idxContinue = getColIdx('Continue');
+                const idxNonAktif = getColIdx('NonAktif');
+                const idxQtyDM = getColIdx('QtyDM');
+                const idxQtyPM = getColIdx('QtyPM');
+                const idxQtyOutlet = getColIdx('QtyOutlet');
+                const idxAvgSales = getColIdx('AverageSales');
+
+                const monthNames = ['JanSales', 'FebSales', 'MarSales', 'AprSales', 'MeiSales', 'JunSales', 'JulSales', 'AugSales', 'SepSales', 'OctSales', 'NovSales', 'DecSales'];
+                const monthIndices = monthNames.map(m => getColIdx(m));
+
+                const parsedList = [];
+                const avgMap = new Map();
+                const seenKeyCounts = new Map();
+
+                for (let r = headerRowIdx + 1; r < rows.length; r++) {
+                    const row = rows[r];
+                    if (!row || row.length === 0) continue;
+
+                    const kodeRaw = row[idxKode];
+                    const namaRaw = row[idxNama];
+                    if (!kodeRaw && !namaRaw) continue;
+
+                    const kodeClean = invCleanCodeText(kodeRaw);
+                    if (!kodeClean) continue;
+                    const barcodeClean = idxBarcode >= 0 ? invCleanCodeText(row[idxBarcode]) : '';
+
+                    let avgSalesVal = idxAvgSales >= 0 ? invParseNumeric(row[idxAvgSales]) : 0;
+                    if (idxAvgSales === -1) {
+                        const validMonths = monthIndices.filter(idx => idx >= 0).map(idx => invParseNumeric(row[idx]));
+                        if (validMonths.length > 0) {
+                            avgSalesVal = validMonths.reduce((a, b) => a + b, 0) / validMonths.length;
+                        }
+                    }
+
+                    const expRaw = idxExpired >= 0 ? row[idxExpired] : '';
+                    const expDateObj = invParseExcelDate(expRaw);
+
+                    const dupCount = (seenKeyCounts.get(kodeClean) || 0) + 1;
+                    seenKeyCounts.set(kodeClean, dupCount);
+                    const rowKey = dupCount === 1 ? kodeClean : `${kodeClean}__${dupCount}`;
+
+                    const item = {
+                        _rowKey: rowKey,
+                        brand: idxBrand >= 0 ? String(row[idxBrand]).trim() : '',
+                        category: idxCategory >= 0 ? String(row[idxCategory]).trim() : '',
+                        kodeItem: kodeClean,
+                        barcodeInter: barcodeClean,
+                        expiredDateRaw: expRaw,
+                        expiredDateObj: expDateObj,
+                        namaBarang: String(namaRaw || '').trim(),
+                        hargaJual: idxHarga >= 0 ? invParseNumeric(row[idxHarga]) : 0,
+                        continueFlag: idxContinue >= 0 ? invParseNumeric(row[idxContinue]) : 0,
+                        nonAktif: idxNonAktif >= 0 ? invParseNumeric(row[idxNonAktif]) : 0,
+                        qtyDM: idxQtyDM >= 0 ? invParseNumeric(row[idxQtyDM]) : 0,
+                        qtyPM: idxQtyPM >= 0 ? invParseNumeric(row[idxQtyPM]) : 0,
+                        qtyOutlet: idxQtyOutlet >= 0 ? invParseNumeric(row[idxQtyOutlet]) : 0,
+                        averageSales: avgSalesVal
+                    };
+                    parsedList.push(item);
+
+                    const skuUpper = kodeClean.toUpperCase();
+                    if (!avgMap.has(skuUpper) || avgSalesVal > 0) {
+                        avgMap.set(skuUpper, avgSalesVal);
+                    }
+                }
+
+                if (parsedList.length === 0) {
+                    showInvBanner('File terbaca, namun tidak ada baris data produk di bawah header.', 'error');
+                    return false;
+                }
+
+                invMonState.pm.rawProducts = parsedList;
+                invMonState.pm.avgSalesBySku = avgMap;
+                invMonState.pm.selectedKeys.clear();
+                invMonState.pm.currentPage = 1;
+                invMonState.pm.fileName = fileName;
+                invMonState.defect.avgSourceName = fileName;
+
+                const fileDisp = document.getElementById('inv-pm-file-name-display');
+                if (fileDisp) fileDisp.textContent = folderLabel ? `${folderLabel} / ${fileName}` : fileName;
+
+                const metaRow1 = rows[0] ? rows[0].filter(Boolean).join(' ') : '';
+                const metaRow2 = rows[1] ? rows[1].filter(Boolean).join(' ') : '';
+                const metaDisp = document.getElementById('inv-pm-report-meta-display');
+                if (metaDisp) metaDisp.textContent = `${metaRow1} ${metaRow2}`.trim() || `Total ${parsedList.length} SKU berhasil dimuat dari folder lokal.`;
+
+                const f2Status = document.getElementById('inv-def-file2-status');
+                if (f2Status) {
+                    f2Status.textContent = `Terbaca: ${fileName} (${avgMap.size.toLocaleString('id-ID')} SKU)`;
+                    f2Status.className = 'text-[11px] font-bold text-emerald-600';
+                }
+
+                processInvPmInventoryData();
+                recomputeInvDefectRows();
+                updateInvFolderStatusPills();
+
+                if (!options.suppressBanner) {
+                    showInvBanner(`Berhasil membaca file "${fileName}" (${parsedList.length.toLocaleString('id-ID')} SKU). Tanda kutip telah dibersihkan.`, 'success');
+                }
+                return true;
+            } catch (err) {
+                console.error(err);
+                showInvBanner('Gagal memproses file Excel/CSV: ' + err.message, 'error');
+                return false;
+            }
+        }
+
+        function processInvPmInventoryData() {
+            if (invMonState.pm.rawProducts.length === 0) return;
+
+            const refEl = document.getElementById('inv-pm-ref-date');
+            const refDate = refEl && refEl.value ? new Date(refEl.value) : new Date();
+            refDate.setHours(0, 0, 0, 0);
+
+            const minMonths = parseFloat(document.getElementById('inv-pm-min-months')?.value) || 1;
+            const maxMonths = parseFloat(document.getElementById('inv-pm-max-months')?.value) || 2;
+
+            let totalAllAvgSales = 0;
+            const enriched = invMonState.pm.rawProducts.map(item => {
+                const avgSales = item.averageSales;
+                if (avgSales > 0) totalAllAvgSales += avgSales;
+
+                let expCategory = 'SAFE';
+                let daysToExp = null;
+                if (item.expiredDateObj) {
+                    const diffTime = item.expiredDateObj.getTime() - refDate.getTime();
+                    daysToExp = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    if (daysToExp <= 30) expCategory = 'EXP_1M';
+                    else if (daysToExp <= 180) expCategory = 'EXP_6M';
+                    else if (daysToExp <= 365) expCategory = 'EXP_12M';
+                }
+
+                const isAktifNoSales = (item.nonAktif === 0 && avgSales === 0);
+                const isOosDm = (item.qtyDM <= 0 && avgSales > 0);
+                const isOosPm = (item.qtyPM <= 0 && avgSales > 0);
+
+                const avgSalesDay = avgSales > 0 ? (avgSales / 30) : 0;
+                const doiPmDays = avgSalesDay > 0 ? Math.round(item.qtyPM / avgSalesDay) : null;
+
+                const minStockPm = Math.ceil(avgSales * minMonths);
+                const maxStockPm = Math.ceil(avgSales * maxMonths);
+                let reorderQty = 0;
+                let needReorder = false;
+
+                if (avgSales > 0 && item.qtyDM > 0 && item.qtyPM < minStockPm) {
+                    const idealOrder = maxStockPm - item.qtyPM;
+                    reorderQty = Math.min(idealOrder, item.qtyDM);
+                    if (reorderQty > 0) needReorder = true;
+                }
+
+                return {
+                    ...item,
+                    daysToExp,
+                    expCategory,
+                    isAktifNoSales,
+                    isOosDm,
+                    isOosPm,
+                    avgSalesDay,
+                    doiPmDays,
+                    minStockPm,
+                    maxStockPm,
+                    reorderQty,
+                    needReorder,
+                    movingClass: 'NONE'
+                };
+            });
+
+            const sortedBySales = [...enriched].sort((a, b) => b.averageSales - a.averageSales);
+            let cumulativeSales = 0;
+            const fastMovingThreshold = totalAllAvgSales * 0.80;
+
+            sortedBySales.forEach(item => {
+                if (item.averageSales > 0) {
+                    item.movingClass = cumulativeSales < fastMovingThreshold ? 'FAST' : 'SLOW';
+                    cumulativeSales += item.averageSales;
+                } else {
+                    const totalStock = item.qtyDM + item.qtyPM + item.qtyOutlet;
+                    item.movingClass = totalStock > 0 ? 'NON_MOVING' : 'NO_STOCK_NO_SALES';
+                }
+            });
+
+            invMonState.pm.processedProducts = enriched;
+            updateInvPmKPIs();
+            applyInvPmFilters();
+        }
+
+        function updateInvPmKPIs() {
+            const list = invMonState.pm.processedProducts;
+            const totalSku = list.length;
+            const aktifNoSales = list.filter(p => p.isAktifNoSales).length;
+            const oosDm = list.filter(p => p.isOosDm).length;
+            const oosPm = list.filter(p => p.isOosPm).length;
+            const needReorder = list.filter(p => p.needReorder).length;
+
+            const exp1M = list.filter(p => p.expCategory === 'EXP_1M').length;
+            const exp6M = list.filter(p => p.expCategory === 'EXP_6M').length;
+            const exp12M = list.filter(p => p.expCategory === 'EXP_12M').length;
+
+            const fastMoving = list.filter(p => p.movingClass === 'FAST').length;
+            const slowMoving = list.filter(p => p.movingClass === 'SLOW').length;
+            const nonMoving = list.filter(p => p.movingClass === 'NON_MOVING').length;
+
+            const setTxt = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = Number(val || 0).toLocaleString('id-ID');
+            };
+            setTxt('inv-pm-kpi-aktif-no-sales', aktifNoSales);
+            setTxt('inv-pm-kpi-oos-dm', oosDm);
+            setTxt('inv-pm-kpi-oos-pm', oosPm);
+            setTxt('inv-pm-kpi-reorder', needReorder);
+            setTxt('inv-pm-kpi-exp-1m', exp1M);
+            setTxt('inv-pm-kpi-exp-6m', exp6M);
+            setTxt('inv-pm-kpi-exp-12m', exp12M);
+            setTxt('inv-pm-kpi-fast', fastMoving);
+            setTxt('inv-pm-kpi-slow', slowMoving);
+            setTxt('inv-pm-kpi-non', nonMoving);
+
+            const catFilter = document.getElementById('inv-pm-category-filter');
+            if (catFilter && catFilter.options.length >= 11) {
+                catFilter.options[0].text = `Semua Kriteria (${totalSku.toLocaleString('id-ID')} SKU)`;
+                catFilter.options[1].text = `SKU Aktif (No Sales) (${aktifNoSales})`;
+                catFilter.options[2].text = `OOS di DM (${oosDm})`;
+                catFilter.options[3].text = `OOS di PM (${oosPm})`;
+                catFilter.options[4].text = `Perlu Re-Order PM ke DM (${needReorder})`;
+                catFilter.options[5].text = `Expired < 1 Bulan (${exp1M})`;
+                catFilter.options[6].text = `Near Expired < 6 Bulan (${exp6M})`;
+                catFilter.options[7].text = `Pengawasan < 12 Bulan (${exp12M})`;
+                catFilter.options[8].text = `Fast Moving - 80% Sales (${fastMoving})`;
+                catFilter.options[9].text = `Slow Moving - 20% Sales (${slowMoving})`;
+                catFilter.options[10].text = `Non Moving (${nonMoving})`;
+            }
+        }
+
+        function applyInvPmQuickFilter(filterCode) {
+            const catEl = document.getElementById('inv-pm-category-filter');
+            if (catEl) catEl.value = filterCode;
+            invMonState.pm.currentPage = 1;
+            applyInvPmFilters();
+        }
+
+        function applyInvPmFilters() {
+            const query = (document.getElementById('inv-pm-search-input')?.value || '').toLowerCase().trim();
+            const cat = document.getElementById('inv-pm-category-filter')?.value || 'ALL';
+
+            invMonState.pm.filteredProducts = invMonState.pm.processedProducts.filter(p => {
+                let matchCat = true;
+                switch (cat) {
+                    case 'AKTIF_NO_SALES': matchCat = p.isAktifNoSales; break;
+                    case 'OOS_DM': matchCat = p.isOosDm; break;
+                    case 'OOS_PM': matchCat = p.isOosPm; break;
+                    case 'NEED_REORDER': matchCat = p.needReorder; break;
+                    case 'EXP_1M': matchCat = p.expCategory === 'EXP_1M'; break;
+                    case 'EXP_6M': matchCat = p.expCategory === 'EXP_6M'; break;
+                    case 'EXP_12M': matchCat = p.expCategory === 'EXP_12M'; break;
+                    case 'FAST_MOVING': matchCat = p.movingClass === 'FAST'; break;
+                    case 'SLOW_MOVING': matchCat = p.movingClass === 'SLOW'; break;
+                    case 'NON_MOVING': matchCat = p.movingClass === 'NON_MOVING'; break;
+                    default: matchCat = true;
+                }
+                if (!matchCat) return false;
+                if (query) {
+                    const hay = `${p.kodeItem} ${p.barcodeInter} ${p.namaBarang} ${p.brand} ${p.category}`.toLowerCase();
+                    return hay.includes(query);
+                }
+                return true;
+            });
+
+            renderInvPmTable();
+        }
+
+        function updateInvPmSelectionControls() {
+            const cat = document.getElementById('inv-pm-category-filter')?.value || 'ALL';
+            const filtered = invMonState.pm.filteredProducts;
+            const selectedKeys = invMonState.pm.selectedKeys;
+
+            const selectedInFiltered = filtered.filter(p => selectedKeys.has(p._rowKey)).length;
+            const totalSelected = selectedKeys.size;
+
+            const badgeEl = document.getElementById('inv-pm-selected-badge');
+            const clearBtn = document.getElementById('inv-pm-clear-selection-btn');
+            const exportLabel = document.getElementById('inv-pm-export-excel-label');
+            const transferBtn = document.getElementById('inv-pm-transfer-qc-btn');
+            const transferLabel = document.getElementById('inv-pm-transfer-qc-label');
+            const selectAllEl = document.getElementById('inv-pm-select-all-checkbox');
+
+            if (badgeEl) {
+                badgeEl.classList.toggle('hidden', totalSelected === 0);
+                badgeEl.textContent = `${totalSelected} SKU Dipilih`;
+            }
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', totalSelected === 0);
+            }
+            if (exportLabel) {
+                exportLabel.textContent = totalSelected > 0
+                    ? `Export Excel (${totalSelected} Dipilih)`
+                    : 'Export Excel (Text Format)';
+            }
+
+            const isReorderMode = cat === 'NEED_REORDER';
+            if (transferBtn) {
+                transferBtn.classList.toggle('hidden', !isReorderMode);
+            }
+            if (transferLabel) {
+                transferLabel.textContent = selectedInFiltered > 0
+                    ? `Transfer to QC (${selectedInFiltered})`
+                    : 'Transfer to QC';
+            }
+
+            if (selectAllEl) {
+                if (filtered.length === 0) {
+                    selectAllEl.checked = false;
+                    selectAllEl.indeterminate = false;
+                } else {
+                    selectAllEl.checked = selectedInFiltered === filtered.length;
+                    selectAllEl.indeterminate = selectedInFiltered > 0 && selectedInFiltered < filtered.length;
+                }
+            }
+        }
+
+        function toggleInvPmRowSelection(rowKey, checked) {
+            if (!rowKey) return;
+            if (checked) invMonState.pm.selectedKeys.add(rowKey);
+            else invMonState.pm.selectedKeys.delete(rowKey);
+            updateInvPmSelectionControls();
+        }
+
+        function toggleInvPmSelectAll(checked) {
+            invMonState.pm.filteredProducts.forEach(p => {
+                if (checked) invMonState.pm.selectedKeys.add(p._rowKey);
+                else invMonState.pm.selectedKeys.delete(p._rowKey);
+            });
+            renderInvPmTable();
+        }
+
+        function clearInvPmSelection() {
+            invMonState.pm.selectedKeys.clear();
+            renderInvPmTable();
+        }
+
+        function transferCheckedInvPmToQc() {
+            const cat = document.getElementById('inv-pm-category-filter')?.value || 'ALL';
+            if (cat !== 'NEED_REORDER') return;
+
+            const selectedKeys = invMonState.pm.selectedKeys;
+            let targets = invMonState.pm.filteredProducts.filter(p => p.needReorder && selectedKeys.has(p._rowKey));
+            if (targets.length === 0) {
+                targets = invMonState.pm.processedProducts.filter(p => p.needReorder && selectedKeys.has(p._rowKey));
+            }
+            if (targets.length === 0) {
+                showToast('Centang minimal 1 item Perlu Re-Order PM ke DM untuk ditransfer ke QC.', 'warning');
+                return;
+            }
+
+            const today = typeof getTodayISO === 'function' ? getTodayISO() : new Date().toISOString().slice(0, 10);
+            const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            const baseStamp = Date.now().toString().slice(-5);
+            const existingIds = new Set(qcJobtasks.map(j => j.id));
+            const createdJobs = [];
+
+            targets.forEach((p, idx) => {
+                let candidateId = `QC-JT-${baseStamp}${String(idx + 1).padStart(2, '0')}`;
+                let guard = 1;
+                while (existingIds.has(candidateId)) {
+                    candidateId = `QC-JT-${baseStamp}${String(idx + 1 + guard).padStart(2, '0')}`;
+                    guard++;
+                }
+                existingIds.add(candidateId);
+
+                const masterMatch = Array.isArray(masterBarangData)
+                    ? masterBarangData.find(b => String(b.sku || '').trim().toUpperCase() === p.kodeItem.toUpperCase())
+                    : null;
+
+                const job = {
+                    id: candidateId,
+                    createDate: today,
+                    createTime: nowTime,
+                    requestFrom: 'Inventory PM-DM',
+                    sku: p.kodeItem,
+                    barcode: p.barcodeInter || masterMatch?.barcode || '-',
+                    name: p.namaBarang || masterMatch?.name || p.kodeItem,
+                    brand: p.brand || masterMatch?.brand || '-',
+                    qtyOrder: Math.max(1, Math.round(p.reorderQty || 1)),
+                    status: 'Open',
+                    qcOfficer: '',
+                    qtyProses: 0,
+                    condition: '',
+                    notes: `Re-Order PM ke DM (DM: ${p.qtyDM}, PM: ${p.qtyPM})`,
+                    packagingNo: '',
+                    prosesDate: '',
+                    prosesTime: '',
+                    achievementPct: 0,
+                    transactionNo: '',
+                    transferDate: '',
+                    transferTime: ''
+                };
+                createdJobs.push(job);
+                invMonState.pm.selectedKeys.delete(p._rowKey);
+            });
+
+            for (let i = createdJobs.length - 1; i >= 0; i--) {
+                qcJobtasks.unshift(createdJobs[i]);
+            }
+
+            if (typeof saveAppStateToLocal === 'function') saveAppStateToLocal();
+            if (typeof sheetUpsertMany === 'function') sheetUpsertMany('QC_Jobtasks', createdJobs);
+            if (typeof renderQcJobtaskLists === 'function') renderQcJobtaskLists();
+
+            renderInvPmTable();
+            showInvBanner(`${createdJobs.length} item Re-Order PM ke DM berhasil ditransfer ke menu QC Jobtask!`, 'success');
+            if (typeof showToast === 'function') {
+                showToast(`${createdJobs.length} item berhasil ditransfer ke QC Jobtask!`, 'success');
+            }
+        }
+
+        function renderInvPmTable() {
+            const tbody = document.getElementById('inv-pm-table-body');
+            if (!tbody) return;
+
+            const filtered = invMonState.pm.filteredProducts;
+            const totalItems = filtered.length;
+            const rowsPerPage = invMonState.pm.rowsPerPage;
+            const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
+
+            if (invMonState.pm.currentPage > totalPages) invMonState.pm.currentPage = totalPages;
+            const startIdx = (invMonState.pm.currentPage - 1) * rowsPerPage;
+            const endIdx = Math.min(startIdx + rowsPerPage, totalItems);
+            const pageItems = filtered.slice(startIdx, endIdx);
+
+            const pgInfo = document.getElementById('inv-pm-pagination-info');
+            const pgInd = document.getElementById('inv-pm-page-indicator');
+            const prevBtn = document.getElementById('inv-pm-prev-btn');
+            const nextBtn = document.getElementById('inv-pm-next-btn');
+
+            if (pgInfo) {
+                pgInfo.textContent = totalItems === 0
+                    ? 'Menampilkan 0 dari 0 SKU'
+                    : `Menampilkan ${startIdx + 1} - ${endIdx} dari ${totalItems.toLocaleString('id-ID')} SKU`;
+            }
+            if (pgInd) pgInd.textContent = `Halaman ${invMonState.pm.currentPage} / ${totalPages}`;
+            if (prevBtn) prevBtn.disabled = invMonState.pm.currentPage <= 1;
+            if (nextBtn) nextBtn.disabled = invMonState.pm.currentPage >= totalPages;
+
+            if (invMonState.pm.rawProducts.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="18" class="py-16 text-center text-slate-400">
+                            <div class="flex flex-col items-center justify-center gap-2">
+                                <i data-lucide="folder-search" class="w-10 h-10 text-slate-300"></i>
+                                <p class="text-sm font-medium text-slate-600">Pilih folder komputer yang berisi file "Kay report purchasing"</p>
+                                <p class="text-xs">Klik tombol <b>"Pilih Folder Data"</b> di kanan atas untuk memuat data.</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                updateInvPmSelectionControls();
+                refreshLucideIcons(tbody);
+                return;
+            }
+
+            if (pageItems.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="18" class="py-12 text-center text-slate-400">
+                            Tidak ada data SKU yang sesuai dengan kriteria filter saat ini.
+                        </td>
+                    </tr>
+                `;
+                updateInvPmSelectionControls();
+                return;
+            }
+
+            const selectedKeys = invMonState.pm.selectedKeys;
+            tbody.innerHTML = pageItems.map(p => {
+                const isChecked = selectedKeys.has(p._rowKey);
+                const statusBadge = p.nonAktif === 0
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700">Aktif</span>'
+                    : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 text-slate-600">NonAktif</span>';
+
+                let expBadge = `<span class="text-slate-600">${invFormatDateID(p.expiredDateObj)}</span>`;
+                if (p.expCategory === 'EXP_1M') {
+                    expBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-700" title="Sisa ${p.daysToExp} hari">${invFormatDateID(p.expiredDateObj)} (&lt;1 Bln)</span>`;
+                } else if (p.expCategory === 'EXP_6M') {
+                    expBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-700" title="Sisa ${p.daysToExp} hari">${invFormatDateID(p.expiredDateObj)} (&lt;6 Bln)</span>`;
+                } else if (p.expCategory === 'EXP_12M') {
+                    expBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-100 text-sky-700" title="Sisa ${p.daysToExp} hari">${invFormatDateID(p.expiredDateObj)} (&lt;12 Bln)</span>`;
+                }
+
+                let movingBadge = '<span class="text-slate-400 text-[10px]">-</span>';
+                if (p.movingClass === 'FAST') movingBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Fast Moving</span>';
+                else if (p.movingClass === 'SLOW') movingBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">Slow Moving</span>';
+                else if (p.movingClass === 'NON_MOVING') movingBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">Non Moving</span>';
+
+                const dmClass = p.isOosDm ? 'text-rose-600 font-bold bg-rose-50' : 'text-slate-700 font-medium';
+                const pmClass = p.isOosPm ? 'text-orange-600 font-bold bg-orange-50' : 'text-slate-700 font-medium';
+                const reorderCell = p.needReorder
+                    ? `<span class="inline-block px-2 py-0.5 rounded-md bg-emerald-600 text-white font-bold">${p.reorderQty.toLocaleString('id-ID')}</span>`
+                    : `<span class="text-slate-400">0</span>`;
+
+                const avgSalesDayText = p.avgSalesDay > 0
+                    ? p.avgSalesDay.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 })
+                    : '0';
+                const doiPmText = p.doiPmDays !== null ? `${p.doiPmDays.toLocaleString('id-ID')} hr` : '-';
+
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors ${isChecked ? 'bg-indigo-50/40' : ''}">
+                        <td class="py-2.5 px-3 text-center">
+                            <input type="checkbox" class="inv-pm-row-checkbox w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" data-row-key="${escapeHtmlText(p._rowKey)}" ${isChecked ? 'checked' : ''}>
+                        </td>
+                        <td class="py-2.5 px-3 font-mono font-semibold text-indigo-700 whitespace-nowrap">${escapeHtmlText(p.kodeItem)}</td>
+                        <td class="py-2.5 px-3 font-mono text-slate-600 whitespace-nowrap">${escapeHtmlText(p.barcodeInter)}</td>
+                        <td class="py-2.5 px-3 font-medium text-slate-900">${escapeHtmlText(p.namaBarang)}</td>
+                        <td class="py-2.5 px-3 text-slate-500 text-[11px]">${escapeHtmlText(p.brand || '-')} / ${escapeHtmlText(p.category || '-')}</td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap">Rp ${p.hargaJual.toLocaleString('id-ID')}</td>
+                        <td class="py-2.5 px-3 text-center">${statusBadge}</td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">${expBadge}</td>
+                        <td class="py-2.5 px-3 text-right ${dmClass}">${p.qtyDM.toLocaleString('id-ID')}</td>
+                        <td class="py-2.5 px-3 text-right ${pmClass}">${p.qtyPM.toLocaleString('id-ID')}</td>
+                        <td class="py-2.5 px-3 text-right text-slate-600">${p.qtyOutlet.toLocaleString('id-ID')}</td>
+                        <td class="py-2.5 px-3 text-right font-semibold text-slate-900">${p.averageSales.toLocaleString('id-ID')}</td>
+                        <td class="py-2.5 px-3 text-right text-slate-700">${avgSalesDayText}</td>
+                        <td class="py-2.5 px-3 text-right font-medium text-slate-700 whitespace-nowrap">${doiPmText}</td>
+                        <td class="py-2.5 px-3 text-center whitespace-nowrap">${movingBadge}</td>
+                        <td class="py-2.5 px-3 text-right text-slate-600 bg-amber-50/30">${p.minStockPm.toLocaleString('id-ID')}</td>
+                        <td class="py-2.5 px-3 text-right text-slate-600 bg-amber-50/30">${p.maxStockPm.toLocaleString('id-ID')}</td>
+                        <td class="py-2.5 px-3 text-right bg-emerald-50/40">${reorderCell}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            tbody.querySelectorAll('.inv-pm-row-checkbox').forEach(cb => {
+                cb.addEventListener('change', function() {
+                    const key = this.getAttribute('data-row-key');
+                    toggleInvPmRowSelection(key, this.checked);
+                    const tr = this.closest('tr');
+                    if (tr) tr.classList.toggle('bg-indigo-50/40', this.checked);
+                });
+            });
+
+            updateInvPmSelectionControls();
+        }
+
+        async function exportInvPmToExcel() {
+            if (typeof XLSX === 'undefined' && typeof ensureXlsxLibraryLoaded === 'function') {
+                await ensureXlsxLibraryLoaded();
+            }
+            if (typeof XLSX === 'undefined') {
+                showInvBanner('Library SheetJS belum siap untuk export Excel.', 'error');
+                return;
+            }
+
+            const selectedKeys = invMonState.pm.selectedKeys;
+            let sourceList = [];
+            if (selectedKeys.size > 0) {
+                sourceList = invMonState.pm.filteredProducts.filter(p => selectedKeys.has(p._rowKey));
+                if (sourceList.length === 0) {
+                    sourceList = invMonState.pm.processedProducts.filter(p => selectedKeys.has(p._rowKey));
+                }
+            } else {
+                sourceList = invMonState.pm.filteredProducts;
+            }
+
+            if (sourceList.length === 0) {
+                showInvBanner('Tidak ada data untuk di-export.', 'error');
+                return;
+            }
+
+            const exportRows = sourceList.map(p => ({
+                'KodeItem': p.kodeItem,
+                'BarcodeInter': p.barcodeInter,
+                'NamaBarang': p.namaBarang,
+                'Brand': p.brand,
+                'Category': p.category,
+                'HargaJual': p.hargaJual,
+                'Status': p.nonAktif === 0 ? 'Aktif' : 'NonAktif',
+                'ExpiredDate': invFormatDateID(p.expiredDateObj),
+                'StatusExpired': p.expCategory,
+                'QtyDM': p.qtyDM,
+                'QtyPM': p.qtyPM,
+                'QtyOutlet': p.qtyOutlet,
+                'AvgSales_Month': p.averageSales,
+                'AvgSales_Hari': Number(p.avgSalesDay.toFixed(2)),
+                'DOI_PM_Hari': p.doiPmDays !== null ? p.doiPmDays : 0,
+                'KriteriaMoving': p.movingClass,
+                'MinStockPM': p.minStockPm,
+                'MaxStockPM': p.maxStockPm,
+                'SaranReOrder_PM_ke_DM': p.reorderQty
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(exportRows);
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            for (let R = range.s.r + 1; R <= range.e.r; ++R) {
+                const cellA = ws[XLSX.utils.encode_cell({ r: R, c: 0 })];
+                const cellB = ws[XLSX.utils.encode_cell({ r: R, c: 1 })];
+                if (cellA) { cellA.t = 's'; cellA.z = '@'; }
+                if (cellB) { cellB.t = 's'; cellB.z = '@'; }
+            }
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Monitoring_Stock_PM_DM');
+            XLSX.writeFile(wb, `Monitoring_Stock_PM_DM_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            showInvBanner(`Berhasil mengunduh ${sourceList.length.toLocaleString('id-ID')} SKU ke Excel dengan format Text pada KodeItem & BarcodeInter.`, 'success');
+        }
+
+        // ==========================================
+        // PARSER DAFTAR BARANG (DEFECT & PACKAGING)
+        // ==========================================
+        function invNormalizeHeader(h) {
+            return String(h || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        }
+
+        function parseDaftarBarangRows(rows) {
+            let headerIdx = -1;
+            let idxSku = -1;
+            let idxName = -1;
+            let idxQty = -1;
+
+            const skuHeaders = ['sku', 'kodeitem', 'kodebarang', 'kode', 'itemcode', 'plu', 'kodeproduk', 'kodesku'];
+            const nameHeaders = ['namabarang', 'namaitem', 'namaproduk', 'nama', 'itemname', 'description', 'deskripsi'];
+            const qtyHeaders = ['qty', 'qtydefect', 'qtyakhir', 'stock', 'stok', 'jumlah', 'saldo', 'balance', 'quantity', 'akhir', 'qtypackaging'];
+
+            for (let i = 0; i < Math.min(30, rows.length); i++) {
+                const row = rows[i];
+                if (!Array.isArray(row)) continue;
+                const normCols = row.map(invNormalizeHeader);
+
+                let sIdx = normCols.findIndex(c => skuHeaders.includes(c));
+                if (sIdx === -1) sIdx = normCols.findIndex(c => c.includes('kodeitem') || c.includes('kodebarang') || c === 'sku');
+
+                let nIdx = normCols.findIndex(c => nameHeaders.includes(c));
+                if (nIdx === -1) nIdx = normCols.findIndex(c => c.includes('namabarang') || c.includes('namaitem'));
+
+                let qIdx = normCols.findIndex(c => qtyHeaders.includes(c));
+                if (qIdx === -1) qIdx = normCols.findIndex(c => c.includes('qty') || c.includes('stok') || c.includes('stock') || c.includes('saldo'));
+
+                if (sIdx >= 0 && (nIdx >= 0 || qIdx >= 0)) {
+                    headerIdx = i;
+                    idxSku = sIdx;
+                    idxName = nIdx >= 0 ? nIdx : (sIdx + 1);
+                    idxQty = qIdx >= 0 ? qIdx : -1;
+                    break;
+                }
+            }
+
+            if (headerIdx === -1) return null;
+
+            const map = new Map();
+            for (let r = headerIdx + 1; r < rows.length; r++) {
+                const row = rows[r];
+                if (!Array.isArray(row) || row.length === 0) continue;
+
+                const skuClean = invCleanCodeText(row[idxSku]);
+                const skuLower = skuClean.toLowerCase();
+                if (!skuClean || skuLower === 'total' || skuLower === 'grand total' || skuLower === 'jumlah' || skuLower.startsWith('total ')) continue;
+
+                const namaRaw = idxName >= 0 ? String(row[idxName] || '').trim() : '';
+                if (!namaRaw && idxQty >= 0 && row[idxQty] === '') continue;
+
+                const qtyVal = idxQty >= 0 ? invParseNumeric(row[idxQty]) : 0;
+                const skuKey = skuClean.toUpperCase();
+                const prev = map.get(skuKey);
+                if (prev) {
+                    prev.qty += qtyVal;
+                    if (!prev.namaBarang && namaRaw) prev.namaBarang = namaRaw;
+                } else {
+                    map.set(skuKey, {
+                        sku: skuClean,
+                        skuKey,
+                        namaBarang: namaRaw || '-',
+                        qty: qtyVal
+                    });
+                }
+            }
+            return Array.from(map.values());
+        }
+
+        // ==========================================
+        // TAB 2: MONITORING STOCK DEFECT
+        // ==========================================
+        async function parseInvDefectFileBuffer(arrayBuffer, fileName) {
+            const rows = await invReadWorkbookRows(arrayBuffer);
+            const items = parseDaftarBarangRows(rows);
+            if (!items) {
+                showInvBanner(`Header SKU / Nama Barang / Qty tidak ditemukan pada file Defect "${fileName}".`, 'error');
+                return false;
+            }
+            invMonState.defect.rawItems = items;
+            invMonState.defect.fileName = fileName;
+            invMonState.defect.currentPage = 1;
+
+            const f1Status = document.getElementById('inv-def-file1-status');
+            if (f1Status) {
+                f1Status.textContent = `Terbaca: ${fileName} (${items.length.toLocaleString('id-ID')} SKU)`;
+                f1Status.className = 'text-[11px] font-bold text-emerald-600';
+            }
+
+            recomputeInvDefectRows();
+            updateInvFolderStatusPills();
+            return true;
+        }
+
+        function recomputeInvDefectRows() {
+            const avgMap = invMonState.pm.avgSalesBySku;
+            invMonState.defect.rows = invMonState.defect.rawItems.map(item => {
+                const avgSalesMonth = avgMap.get(item.skuKey) ?? 0;
+                const avgSalesDay = avgSalesMonth > 0 ? (avgSalesMonth / 30) : 0;
+                const doiDays = avgSalesDay > 0 ? (item.qty / avgSalesDay) : null;
+                return {
+                    ...item,
+                    avgSalesMonth,
+                    avgSalesDay,
+                    doiDays
+                };
+            });
+            updateInvDefectKPIs();
+            applyInvDefectFilters();
+        }
+
+        function updateInvDefectKPIs() {
+            const list = invMonState.defect.rows;
+            const totalSku = list.length;
+            const totalQty = list.reduce((sum, r) => sum + (r.qty || 0), 0);
+            const withSales = list.filter(r => r.avgSalesMonth > 0).length;
+            const noSales = list.filter(r => r.avgSalesMonth <= 0).length;
+
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = Number(v || 0).toLocaleString('id-ID'); };
+            setTxt('inv-def-kpi-total-sku', totalSku);
+            setTxt('inv-def-kpi-total-qty', totalQty);
+            setTxt('inv-def-kpi-with-sales', withSales);
+            setTxt('inv-def-kpi-no-sales', noSales);
+        }
+
+        function applyInvDefectFilters() {
+            const q = (document.getElementById('inv-def-search-input')?.value || '').toLowerCase().trim();
+            const flt = document.getElementById('inv-def-filter')?.value || 'ALL';
+
+            invMonState.defect.filteredRows = invMonState.defect.rows.filter(r => {
+                if (flt === 'HAS_SALES' && !(r.avgSalesMonth > 0)) return false;
+                if (flt === 'NO_SALES' && r.avgSalesMonth > 0) return false;
+                if (flt === 'DOI_LE_30' && !(r.doiDays !== null && r.doiDays <= 30)) return false;
+                if (flt === 'DOI_GT_30' && !(r.doiDays !== null && r.doiDays > 30)) return false;
+                if (q) {
+                    return `${r.sku} ${r.namaBarang}`.toLowerCase().includes(q);
+                }
+                return true;
+            });
+            renderInvDefectTable();
+        }
+
+        function renderInvDefectTable() {
+            const tbody = document.getElementById('inv-def-table-body');
+            if (!tbody) return;
+
+            const filtered = invMonState.defect.filteredRows;
+            const totalItems = filtered.length;
+            const rpp = invMonState.defect.rowsPerPage;
+            const totalPages = Math.max(1, Math.ceil(totalItems / rpp));
+            if (invMonState.defect.currentPage > totalPages) invMonState.defect.currentPage = totalPages;
+
+            const startIdx = (invMonState.defect.currentPage - 1) * rpp;
+            const endIdx = Math.min(startIdx + rpp, totalItems);
+            const pageItems = filtered.slice(startIdx, endIdx);
+
+            const pgInfo = document.getElementById('inv-def-pagination-info');
+            const pgInd = document.getElementById('inv-def-page-indicator');
+            const prevBtn = document.getElementById('inv-def-prev-btn');
+            const nextBtn = document.getElementById('inv-def-next-btn');
+
+            if (pgInfo) pgInfo.textContent = totalItems === 0 ? 'Menampilkan 0 dari 0 SKU' : `Menampilkan ${startIdx + 1} - ${endIdx} dari ${totalItems.toLocaleString('id-ID')} SKU`;
+            if (pgInd) pgInd.textContent = `Halaman ${invMonState.defect.currentPage} / ${totalPages}`;
+            if (prevBtn) prevBtn.disabled = invMonState.defect.currentPage <= 1;
+            if (nextBtn) nextBtn.disabled = invMonState.defect.currentPage >= totalPages;
+
+            if (invMonState.defect.rawItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-16 text-center text-slate-400">Pilih folder komputer yang berisi file <b>"RptIN_LprDaftarBarang Defect"</b> dan <b>"Kay report purchasing"</b>.</td></tr>`;
+                return;
+            }
+            if (pageItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-12 text-center text-slate-400">Tidak ada SKU Defect yang sesuai dengan filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = pageItems.map(r => {
+                const avgDayStr = r.avgSalesDay > 0
+                    ? r.avgSalesDay.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 })
+                    : '0';
+                const doiStr = r.doiDays !== null
+                    ? `${r.doiDays.toLocaleString('id-ID', { maximumFractionDigits: 1 })} hr`
+                    : '-';
+                const doiCls = r.doiDays === null
+                    ? 'text-slate-400'
+                    : r.doiDays <= 30
+                        ? 'text-emerald-700 font-bold'
+                        : 'text-amber-700 font-bold';
+
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-2.5 px-4 font-mono font-semibold text-rose-700 whitespace-nowrap">${escapeHtmlText(r.sku)}</td>
+                        <td class="py-2.5 px-4 font-medium text-slate-900">${escapeHtmlText(r.namaBarang)}</td>
+                        <td class="py-2.5 px-4 text-right font-bold text-rose-700 bg-rose-50/30">${r.qty.toLocaleString('id-ID')}</td>
+                        <td class="py-2.5 px-4 text-right font-semibold text-slate-800">${r.avgSalesMonth.toLocaleString('id-ID', { maximumFractionDigits: 2 })}</td>
+                        <td class="py-2.5 px-4 text-right font-semibold text-indigo-700 bg-indigo-50/30">${avgDayStr}</td>
+                        <td class="py-2.5 px-4 text-right bg-amber-50/30 whitespace-nowrap ${doiCls}">${doiStr}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function exportInvDefectToExcel() {
+            if (typeof XLSX === 'undefined' && typeof ensureXlsxLibraryLoaded === 'function') {
+                await ensureXlsxLibraryLoaded();
+            }
+            if (typeof XLSX === 'undefined') return;
+            const rows = invMonState.defect.filteredRows;
+            if (rows.length === 0) {
+                showInvBanner('Tidak ada data Defect untuk di-export.', 'error');
+                return;
+            }
+            const exportRows = rows.map(r => ({
+                'SKU': r.sku,
+                'NamaBarang': r.namaBarang,
+                'QtyDefect': r.qty,
+                'AvgSales_Month': r.avgSalesMonth,
+                'AvgSales_Hari': Number(r.avgSalesDay.toFixed(2)),
+                'DOI_Hari': r.doiDays !== null ? Number(r.doiDays.toFixed(1)) : 0
+            }));
+            const ws = XLSX.utils.json_to_sheet(exportRows);
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            for (let R = range.s.r + 1; R <= range.e.r; ++R) {
+                const cellA = ws[XLSX.utils.encode_cell({ r: R, c: 0 })];
+                if (cellA) { cellA.t = 's'; cellA.z = '@'; }
+            }
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Monitoring_Stock_Defect');
+            XLSX.writeFile(wb, `Monitoring_Stock_Defect_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            showInvBanner(`Berhasil export ${rows.length.toLocaleString('id-ID')} SKU Defect ke Excel.`, 'success');
+        }
+
+        // ==========================================
+        // TAB 3: MONITORING STOCK PACKAGING
+        // ==========================================
+        function parseTransaksiSummaryRows(rows) {
+            let detectedMonths = null;
+            for (let i = 0; i < Math.min(12, rows.length); i++) {
+                const line = (rows[i] || []).filter(Boolean).join(' ');
+                const dateMatches = line.match(/\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}-\d{2}-\d{2})\b/g);
+                if (dateMatches && dateMatches.length >= 2) {
+                    const d1 = invParseExcelDate(dateMatches[0]);
+                    const d2 = invParseExcelDate(dateMatches[1]);
+                    if (d1 && d2 && d2 >= d1) {
+                        const diffDays = Math.max(1, Math.round((d2.getTime() - d1.getTime()) / 86400000) + 1);
+                        const approxMonths = Math.max(1, Math.round((diffDays / 30) * 10) / 10);
+                        if (approxMonths >= 1) detectedMonths = Math.round(approxMonths) >= 1 && Math.abs(approxMonths - Math.round(approxMonths)) <= 0.25 ? Math.round(approxMonths) : approxMonths;
+                        break;
+                    }
+                }
+            }
+
+            let headerIdx = -1;
+            let idxSku = -1;
+            let idxName = -1;
+            let idxQty = -1;
+            let idxJenis = -1;
+            let isExplicitOutCol = false;
+
+            const skuHeaders = ['sku', 'kodeitem', 'kodebarang', 'kode', 'itemcode', 'plu', 'kodeproduk', 'kodesku'];
+            const nameHeaders = ['namabarang', 'namaitem', 'namaproduk', 'nama', 'itemname', 'description'];
+            const priorityQtyHeaders = ['summaryqty', 'totalqty', 'qtykeluar', 'keluar', 'pemakaian', 'usage', 'qtyout', 'out'];
+            const fallbackQtyHeaders = ['qty', 'jumlah', 'quantity', 'total'];
+            const jenisHeaders = ['jenis', 'tipe', 'type', 'transaksi', 'jenistransaksi', 'keterangan', 'status'];
+
+            for (let i = 0; i < Math.min(30, rows.length); i++) {
+                const row = rows[i];
+                if (!Array.isArray(row)) continue;
+                const normCols = row.map(invNormalizeHeader);
+
+                let sIdx = normCols.findIndex(c => skuHeaders.includes(c));
+                if (sIdx === -1) sIdx = normCols.findIndex(c => c.includes('kodeitem') || c.includes('kodebarang') || c === 'sku');
+
+                let qIdx = normCols.findIndex(c => priorityQtyHeaders.includes(c));
+                let explicitOut = qIdx >= 0;
+                if (qIdx === -1) {
+                    qIdx = normCols.findIndex(c => c.includes('summary') && c.includes('qty'));
+                    explicitOut = qIdx >= 0;
+                }
+                if (qIdx === -1) {
+                    qIdx = normCols.findIndex(c => fallbackQtyHeaders.includes(c) || c.includes('qty'));
+                }
+
+                if (sIdx >= 0 && qIdx >= 0) {
+                    headerIdx = i;
+                    idxSku = sIdx;
+                    idxQty = qIdx;
+                    isExplicitOutCol = explicitOut;
+                    idxName = normCols.findIndex(c => nameHeaders.includes(c));
+                    idxJenis = normCols.findIndex(c => jenisHeaders.includes(c));
+                    break;
+                }
+            }
+
+            if (headerIdx === -1) return null;
+
+            const summaryMap = new Map();
+            let currentGroupSku = '';
+            let groupDetailSum = 0;
+            let groupHasExplicitSummary = false;
+
+            const flushGroupIfNeeded = () => {
+                if (currentGroupSku && !groupHasExplicitSummary && groupDetailSum > 0) {
+                    const key = currentGroupSku.toUpperCase();
+                    summaryMap.set(key, (summaryMap.get(key) || 0) + groupDetailSum);
+                }
+                currentGroupSku = '';
+                groupDetailSum = 0;
+                groupHasExplicitSummary = false;
+            };
+
+            for (let r = headerIdx + 1; r < rows.length; r++) {
+                const row = rows[r];
+                if (!Array.isArray(row) || row.length === 0) continue;
+
+                const rowTextLower = row.map(c => String(c || '').trim().toLowerCase()).filter(Boolean).join(' ');
+                if (!rowTextLower) continue;
+                if (rowTextLower.startsWith('grand total') || rowTextLower === 'grand total') {
+                    flushGroupIfNeeded();
+                    continue;
+                }
+
+                const rawSku = invCleanCodeText(row[idxSku]);
+                const rawSkuLower = rawSku.toLowerCase();
+                const isSummaryMarkerRow = rawSkuLower === 'total' || rawSkuLower === 'summary' || rawSkuLower === 'subtotal' || rawSkuLower.startsWith('total ') || rawSkuLower.startsWith('summary ');
+                const qtyRaw = invParseNumeric(row[idxQty]);
+
+                if (isSummaryMarkerRow) {
+                    if (currentGroupSku && Math.abs(qtyRaw) > 0) {
+                        const key = currentGroupSku.toUpperCase();
+                        summaryMap.set(key, (summaryMap.get(key) || 0) + Math.abs(qtyRaw));
+                        groupHasExplicitSummary = true;
+                    }
+                    flushGroupIfNeeded();
+                    continue;
+                }
+
+                if (rawSku) {
+                    const skuKey = rawSku.toUpperCase();
+                    const jenisVal = idxJenis >= 0 ? String(row[idxJenis] || '').toLowerCase() : '';
+                    const isIncomingOnly = !isExplicitOutCol && /\b(masuk|in|terima|pembelian|retur masuk)\b/.test(jenisVal);
+                    if (!isIncomingOnly) {
+                        const addQty = isExplicitOutCol ? Math.abs(qtyRaw) : (qtyRaw < 0 ? Math.abs(qtyRaw) : qtyRaw);
+                        if (addQty > 0) {
+                            summaryMap.set(skuKey, (summaryMap.get(skuKey) || 0) + addQty);
+                        }
+                    }
+                    if (currentGroupSku && currentGroupSku.toUpperCase() !== skuKey) {
+                        flushGroupIfNeeded();
+                    }
+                    currentGroupSku = rawSku;
+                } else if (currentGroupSku && qtyRaw !== 0) {
+                    const jenisVal = idxJenis >= 0 ? String(row[idxJenis] || '').toLowerCase() : '';
+                    const isIncomingOnly = !isExplicitOutCol && /\b(masuk|in|terima|pembelian)\b/.test(jenisVal);
+                    if (!isIncomingOnly) {
+                        groupDetailSum += Math.abs(qtyRaw);
+                    }
+                }
+            }
+            flushGroupIfNeeded();
+
+            return { summaryMap, detectedMonths };
+        }
+
+        async function parseInvPackagingDaftarFileBuffer(arrayBuffer, fileName) {
+            const rows = await invReadWorkbookRows(arrayBuffer);
+            const items = parseDaftarBarangRows(rows);
+            if (!items) {
+                showInvBanner(`Header SKU / Nama Barang / Qty tidak ditemukan pada file Packaging "${fileName}".`, 'error');
+                return false;
+            }
+            invMonState.packaging.rawItems = items;
+            invMonState.packaging.file1Name = fileName;
+            invMonState.packaging.currentPage = 1;
+
+            const f1Status = document.getElementById('inv-pkg-file1-status');
+            if (f1Status) {
+                f1Status.textContent = `Terbaca: ${fileName} (${items.length.toLocaleString('id-ID')} SKU)`;
+                f1Status.className = 'text-[11px] font-bold text-emerald-600';
+            }
+
+            recomputeInvPackagingRows();
+            updateInvFolderStatusPills();
+            return true;
+        }
+
+        async function parseInvPackagingTrxFileBuffer(arrayBuffer, fileName) {
+            const rows = await invReadWorkbookRows(arrayBuffer);
+            const parsed = parseTransaksiSummaryRows(rows);
+            if (!parsed) {
+                showInvBanner(`Header SKU / Qty transaksi tidak ditemukan pada file "${fileName}".`, 'error');
+                return false;
+            }
+            invMonState.packaging.trxMap = parsed.summaryMap;
+            invMonState.packaging.detectedMonths = parsed.detectedMonths;
+            invMonState.packaging.file2Name = fileName;
+
+            const periodInput = document.getElementById('inv-pkg-period-months');
+            const periodHint = document.getElementById('inv-pkg-period-hint');
+            if (parsed.detectedMonths && periodInput) {
+                periodInput.value = parsed.detectedMonths;
+                if (periodHint) {
+                    periodHint.innerHTML = `Periode terdeteksi dari laporan: <b>${parsed.detectedMonths} bulan</b>. Avg Pemakaian = <b>Summary Qty / Periode</b>.`;
+                }
+            }
+
+            const f2Status = document.getElementById('inv-pkg-file2-status');
+            if (f2Status) {
+                f2Status.textContent = `Terbaca: ${fileName} (${parsed.summaryMap.size.toLocaleString('id-ID')} SKU)`;
+                f2Status.className = 'text-[11px] font-bold text-emerald-600';
+            }
+
+            recomputeInvPackagingRows();
+            updateInvFolderStatusPills();
+            return true;
+        }
+
+        function recomputeInvPackagingRows() {
+            const periodMonths = Math.max(0.1, parseFloat(document.getElementById('inv-pkg-period-months')?.value) || 1);
+            const trxMap = invMonState.packaging.trxMap;
+
+            invMonState.packaging.rows = invMonState.packaging.rawItems.map(item => {
+                const summaryQty = trxMap.get(item.skuKey) ?? 0;
+                const avgUsageMonth = summaryQty > 0 ? (summaryQty / periodMonths) : 0;
+                const doiMonth = avgUsageMonth > 0 ? (item.qty / avgUsageMonth) : null;
+                return {
+                    ...item,
+                    summaryQty,
+                    avgUsageMonth,
+                    doiMonth
+                };
+            });
+            updateInvPackagingKPIs();
+            applyInvPackagingFilters();
+        }
+
+        function updateInvPackagingKPIs() {
+            const list = invMonState.packaging.rows;
+            const totalSku = list.length;
+            const totalQty = list.reduce((sum, r) => sum + (r.qty || 0), 0);
+            const withUsage = list.filter(r => r.summaryQty > 0).length;
+            const lowDoi = list.filter(r => r.doiMonth !== null && r.doiMonth < 1).length;
+
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = Number(v || 0).toLocaleString('id-ID'); };
+            setTxt('inv-pkg-kpi-total-sku', totalSku);
+            setTxt('inv-pkg-kpi-total-qty', totalQty);
+            setTxt('inv-pkg-kpi-with-usage', withUsage);
+            setTxt('inv-pkg-kpi-low-doi', lowDoi);
+        }
+
+        function applyInvPackagingFilters() {
+            const q = (document.getElementById('inv-pkg-search-input')?.value || '').toLowerCase().trim();
+            const flt = document.getElementById('inv-pkg-filter')?.value || 'ALL';
+
+            invMonState.packaging.filteredRows = invMonState.packaging.rows.filter(r => {
+                if (flt === 'HAS_USAGE' && !(r.summaryQty > 0)) return false;
+                if (flt === 'NO_USAGE' && r.summaryQty > 0) return false;
+                if (flt === 'LOW_DOI' && !(r.doiMonth !== null && r.doiMonth < 1)) return false;
+                if (flt === 'OOS' && r.qty > 0) return false;
+                if (q) {
+                    return `${r.sku} ${r.namaBarang}`.toLowerCase().includes(q);
+                }
+                return true;
+            });
+            renderInvPackagingTable();
+        }
+
+        function renderInvPackagingTable() {
+            const tbody = document.getElementById('inv-pkg-table-body');
+            if (!tbody) return;
+
+            const filtered = invMonState.packaging.filteredRows;
+            const totalItems = filtered.length;
+            const rpp = invMonState.packaging.rowsPerPage;
+            const totalPages = Math.max(1, Math.ceil(totalItems / rpp));
+            if (invMonState.packaging.currentPage > totalPages) invMonState.packaging.currentPage = totalPages;
+
+            const startIdx = (invMonState.packaging.currentPage - 1) * rpp;
+            const endIdx = Math.min(startIdx + rpp, totalItems);
+            const pageItems = filtered.slice(startIdx, endIdx);
+
+            const pgInfo = document.getElementById('inv-pkg-pagination-info');
+            const pgInd = document.getElementById('inv-pkg-page-indicator');
+            const prevBtn = document.getElementById('inv-pkg-prev-btn');
+            const nextBtn = document.getElementById('inv-pkg-next-btn');
+
+            if (pgInfo) pgInfo.textContent = totalItems === 0 ? 'Menampilkan 0 dari 0 SKU' : `Menampilkan ${startIdx + 1} - ${endIdx} dari ${totalItems.toLocaleString('id-ID')} SKU`;
+            if (pgInd) pgInd.textContent = `Halaman ${invMonState.packaging.currentPage} / ${totalPages}`;
+            if (prevBtn) prevBtn.disabled = invMonState.packaging.currentPage <= 1;
+            if (nextBtn) nextBtn.disabled = invMonState.packaging.currentPage >= totalPages;
+
+            if (invMonState.packaging.rawItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-16 text-center text-slate-400">Pilih folder komputer yang berisi file <b>"RptIN_LprDaftarBarang Packaging"</b> dan <b>"RptIN_LprTransaksi"</b>.</td></tr>`;
+                return;
+            }
+            if (pageItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-12 text-center text-slate-400">Tidak ada SKU Packaging yang sesuai dengan filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = pageItems.map(r => {
+                const avgMonthStr = r.avgUsageMonth > 0
+                    ? r.avgUsageMonth.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 })
+                    : '0';
+                const doiMonthStr = r.doiMonth !== null
+                    ? `${r.doiMonth.toLocaleString('id-ID', { maximumFractionDigits: 2 })} bln`
+                    : '-';
+                const doiCls = r.doiMonth === null
+                    ? 'text-slate-400'
+                    : r.doiMonth < 1
+                        ? 'text-rose-600 font-bold'
+                        : 'text-emerald-700 font-bold';
+
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-2.5 px-4 font-mono font-semibold text-teal-700 whitespace-nowrap">${escapeHtmlText(r.sku)}</td>
+                        <td class="py-2.5 px-4 font-medium text-slate-900">${escapeHtmlText(r.namaBarang)}</td>
+                        <td class="py-2.5 px-4 text-right font-bold text-teal-700 bg-teal-50/30">${r.qty.toLocaleString('id-ID')}</td>
+                        <td class="py-2.5 px-4 text-right font-semibold text-slate-800">${r.summaryQty.toLocaleString('id-ID')}</td>
+                        <td class="py-2.5 px-4 text-right font-semibold text-indigo-700 bg-indigo-50/30">${avgMonthStr}</td>
+                        <td class="py-2.5 px-4 text-right bg-amber-50/30 whitespace-nowrap ${doiCls}">${doiMonthStr}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function exportInvPackagingToExcel() {
+            if (typeof XLSX === 'undefined' && typeof ensureXlsxLibraryLoaded === 'function') {
+                await ensureXlsxLibraryLoaded();
+            }
+            if (typeof XLSX === 'undefined') return;
+            const rows = invMonState.packaging.filteredRows;
+            if (rows.length === 0) {
+                showInvBanner('Tidak ada data Packaging untuk di-export.', 'error');
+                return;
+            }
+            const exportRows = rows.map(r => ({
+                'SKU': r.sku,
+                'NamaBarang': r.namaBarang,
+                'QtyStock': r.qty,
+                'SummaryQty_Transaksi': r.summaryQty,
+                'AvgPemakaian_Month': Number(r.avgUsageMonth.toFixed(2)),
+                'DOI_Month': r.doiMonth !== null ? Number(r.doiMonth.toFixed(2)) : 0
+            }));
+            const ws = XLSX.utils.json_to_sheet(exportRows);
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            for (let R = range.s.r + 1; R <= range.e.r; ++R) {
+                const cellA = ws[XLSX.utils.encode_cell({ r: R, c: 0 })];
+                if (cellA) { cellA.t = 's'; cellA.z = '@'; }
+            }
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Monitoring_Stock_Packaging');
+            XLSX.writeFile(wb, `Monitoring_Stock_Packaging_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            showInvBanner(`Berhasil export ${rows.length.toLocaleString('id-ID')} SKU Packaging ke Excel.`, 'success');
+        }
+
+        // ==========================================
+        // FOLDER LOADER UNIFIED (TAB 1, 2, 3)
+        // ==========================================
+        function isSpreadsheetFileName(name) {
+            const lower = String(name || '').toLowerCase();
+            return (lower.endsWith('.xlsx') || lower.endsWith('.xls') || lower.endsWith('.csv')) && !lower.startsWith('~$');
+        }
+
+        async function loadAllInventoryFilesFromDirectory(dirHandle) {
+            const entries = [];
+            for await (const entry of dirHandle.values()) {
+                if (entry.kind === 'file' && isSpreadsheetFileName(entry.name)) {
+                    entries.push(entry);
+                }
+            }
+            const folderName = dirHandle.name || 'Folder Lokal';
+            const getFileByKw = (kw) => {
+                const k = String(kw || '').trim().toLowerCase();
+                return k ? entries.find(e => e.name.toLowerCase().includes(k)) : null;
+            };
+            const buffers = [];
+            const loadEntry = async (entry) => entry ? { name: entry.name, buffer: await (await entry.getFile()).arrayBuffer() } : null;
+
+            const kwKay = document.getElementById('inv-pm-target-file-input')?.value || 'Kay report purchasing';
+            const kwDef1 = document.getElementById('inv-def-file1-keyword')?.value || 'RptIN_LprDaftarBarang Defect';
+            const kwDef2 = document.getElementById('inv-def-file2-keyword')?.value || 'Kay report purchasing';
+            const kwPkg1 = document.getElementById('inv-pkg-file1-keyword')?.value || 'RptIN_LprDaftarBarang Packaging';
+            const kwPkg2 = document.getElementById('inv-pkg-file2-keyword')?.value || 'RptIN_LprTransaksi';
+
+            const loadedNames = [];
+            const kayEntry = getFileByKw(kwKay) || getFileByKw(kwDef2);
+            const def1Entry = getFileByKw(kwDef1);
+            const pkg1Entry = getFileByKw(kwPkg1);
+            const pkg2Entry = getFileByKw(kwPkg2);
+
+            const kayData = await loadEntry(kayEntry);
+            if (kayData) {
+                const ok = await parseInvPmExcelBuffer(kayData.buffer, kayData.name, folderName, { suppressBanner: true });
+                if (ok) loadedNames.push(kayData.name);
+            }
+            const def1Data = await loadEntry(def1Entry);
+            if (def1Data) {
+                const ok = await parseInvDefectFileBuffer(def1Data.buffer, def1Data.name);
+                if (ok) loadedNames.push(def1Data.name);
+            }
+            const pkg1Data = await loadEntry(pkg1Entry);
+            if (pkg1Data) {
+                const ok = await parseInvPackagingDaftarFileBuffer(pkg1Data.buffer, pkg1Data.name);
+                if (ok) loadedNames.push(pkg1Data.name);
+            }
+            const pkg2Data = await loadEntry(pkg2Entry);
+            if (pkg2Data) {
+                const ok = await parseInvPackagingTrxFileBuffer(pkg2Data.buffer, pkg2Data.name);
+                if (ok) loadedNames.push(pkg2Data.name);
+            }
+
+            invMonState.folderLabel = folderName;
+            const statusEl = document.getElementById('inv-folder-status-text');
+            if (statusEl) {
+                statusEl.textContent = `Terhubung ke "${folderName}" (${entries.length} file Excel/CSV ditemukan, ${loadedNames.length} laporan dimuat)`;
+            }
+
+            if (loadedNames.length > 0) {
+                showInvBanner(`Berhasil memuat ${loadedNames.length} file laporan dari folder "${folderName}": ${loadedNames.join(', ')}.`, 'success');
+            } else {
+                showInvBanner(`Tidak ada file yang cocok di folder "${folderName}". Periksa nama file target di masing-masing tab.`, 'error');
+            }
+        }
+
+        async function loadAllInventoryFilesFromFallbackList(fileList) {
+            const files = Array.from(fileList || []).filter(f => isSpreadsheetFileName(f.name));
+            if (files.length === 0) {
+                showInvBanner('Tidak ditemukan file Excel/CSV (.xlsx/.xls/.csv) pada folder yang dipilih.', 'error');
+                return;
+            }
+            const folderName = files[0].webkitRelativePath ? files[0].webkitRelativePath.split('/')[0] : 'Folder Lokal';
+            const getFileByKw = (kw) => {
+                const k = String(kw || '').trim().toLowerCase();
+                return k ? files.find(f => f.name.toLowerCase().includes(k)) : null;
+            };
+
+            const kwKay = document.getElementById('inv-pm-target-file-input')?.value || 'Kay report purchasing';
+            const kwDef1 = document.getElementById('inv-def-file1-keyword')?.value || 'RptIN_LprDaftarBarang Defect';
+            const kwDef2 = document.getElementById('inv-def-file2-keyword')?.value || 'Kay report purchasing';
+            const kwPkg1 = document.getElementById('inv-pkg-file1-keyword')?.value || 'RptIN_LprDaftarBarang Packaging';
+            const kwPkg2 = document.getElementById('inv-pkg-file2-keyword')?.value || 'RptIN_LprTransaksi';
+
+            const loadedNames = [];
+            const kayFile = getFileByKw(kwKay) || getFileByKw(kwDef2);
+            const def1File = getFileByKw(kwDef1);
+            const pkg1File = getFileByKw(kwPkg1);
+            const pkg2File = getFileByKw(kwPkg2);
+
+            if (kayFile) {
+                const ok = await parseInvPmExcelBuffer(await kayFile.arrayBuffer(), kayFile.name, folderName, { suppressBanner: true });
+                if (ok) loadedNames.push(kayFile.name);
+            }
+            if (def1File) {
+                const ok = await parseInvDefectFileBuffer(await def1File.arrayBuffer(), def1File.name);
+                if (ok) loadedNames.push(def1File.name);
+            }
+            if (pkg1File) {
+                const ok = await parseInvPackagingDaftarFileBuffer(await pkg1File.arrayBuffer(), pkg1File.name);
+                if (ok) loadedNames.push(pkg1File.name);
+            }
+            if (pkg2File) {
+                const ok = await parseInvPackagingTrxFileBuffer(await pkg2File.arrayBuffer(), pkg2File.name);
+                if (ok) loadedNames.push(pkg2File.name);
+            }
+
+            invMonState.folderLabel = folderName;
+            const statusEl = document.getElementById('inv-folder-status-text');
+            if (statusEl) {
+                statusEl.textContent = `Terhubung ke "${folderName}" (${files.length} file Excel/CSV ditemukan, ${loadedNames.length} laporan dimuat)`;
+            }
+
+            if (loadedNames.length > 0) {
+                showInvBanner(`Berhasil memuat ${loadedNames.length} file laporan dari folder "${folderName}": ${loadedNames.join(', ')}.`, 'success');
+            } else {
+                showInvBanner(`Tidak ada file yang cocok di folder "${folderName}". Periksa nama file target di masing-masing tab.`, 'error');
+            }
+        }
+
+        function bindInventoryMonitorEventsOnce() {
+            if (invMonState.initialized) return;
+            invMonState.initialized = true;
+
+            const refDateInput = document.getElementById('inv-pm-ref-date');
+            if (refDateInput && !refDateInput.value) {
+                refDateInput.valueAsDate = new Date();
+            }
+
+            document.getElementById('inv-folder-select-btn')?.addEventListener('click', async (e) => {
+                const canUseNativePicker = ('showDirectoryPicker' in window) && (window.self === window.top);
+                if (canUseNativePicker) {
+                    e.preventDefault();
+                    try {
+                        const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
+                        invMonState.selectedDirHandle = dirHandle;
+                        invMonState.fallbackFolderFiles = [];
+                        document.getElementById('inv-folder-refresh-btn')?.classList.remove('hidden');
+                        await loadAllInventoryFilesFromDirectory(dirHandle);
+                    } catch (err) {
+                        if (err.name !== 'AbortError') {
+                            document.getElementById('inv-folder-fallback-input')?.click();
+                        }
+                    }
+                }
+            });
+
+            document.getElementById('inv-folder-refresh-btn')?.addEventListener('click', async () => {
+                if (invMonState.selectedDirHandle) {
+                    await loadAllInventoryFilesFromDirectory(invMonState.selectedDirHandle);
+                } else if (invMonState.fallbackFolderFiles.length > 0) {
+                    await loadAllInventoryFilesFromFallbackList(invMonState.fallbackFolderFiles);
+                } else {
+                    document.getElementById('inv-folder-fallback-input')?.click();
+                }
+            });
+
+            document.getElementById('inv-folder-fallback-input')?.addEventListener('change', async (e) => {
+                const files = Array.from(e.target.files || []);
+                if (files.length === 0) return;
+                invMonState.selectedDirHandle = null;
+                invMonState.fallbackFolderFiles = files;
+                document.getElementById('inv-folder-refresh-btn')?.classList.remove('hidden');
+                await loadAllInventoryFilesFromFallbackList(files);
+            });
+
+            // Manual single-file fallback uploaders per tab
+            document.getElementById('inv-pm-manual-file')?.addEventListener('change', async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                await parseInvPmExcelBuffer(await file.arrayBuffer(), file.name, 'File Manual');
+                e.target.value = '';
+            });
+            document.getElementById('inv-def-manual-file1')?.addEventListener('change', async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                await parseInvDefectFileBuffer(await file.arrayBuffer(), file.name);
+                e.target.value = '';
+            });
+            document.getElementById('inv-def-manual-file2')?.addEventListener('change', async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                await parseInvPmExcelBuffer(await file.arrayBuffer(), file.name, 'File Manual');
+                e.target.value = '';
+            });
+            document.getElementById('inv-pkg-manual-file1')?.addEventListener('change', async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                await parseInvPackagingDaftarFileBuffer(await file.arrayBuffer(), file.name);
+                e.target.value = '';
+            });
+            document.getElementById('inv-pkg-manual-file2')?.addEventListener('change', async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                await parseInvPackagingTrxFileBuffer(await file.arrayBuffer(), file.name);
+                e.target.value = '';
+            });
+
+            // Tab 1 controls
+            document.getElementById('inv-pm-search-input')?.addEventListener('input', () => {
+                invMonState.pm.currentPage = 1;
+                applyInvPmFilters();
+            });
+            document.getElementById('inv-pm-category-filter')?.addEventListener('change', () => {
+                invMonState.pm.currentPage = 1;
+                applyInvPmFilters();
+            });
+            document.getElementById('inv-pm-reset-filter-btn')?.addEventListener('click', () => {
+                const s = document.getElementById('inv-pm-search-input');
+                const c = document.getElementById('inv-pm-category-filter');
+                if (s) s.value = '';
+                if (c) c.value = 'ALL';
+                invMonState.pm.currentPage = 1;
+                applyInvPmFilters();
+            });
+            document.getElementById('inv-pm-recalc-btn')?.addEventListener('click', () => {
+                if (invMonState.pm.rawProducts.length > 0) {
+                    processInvPmInventoryData();
+                    showInvBanner('Perhitungan Re-Order PM ke DM berhasil diperbarui sesuai Min/Max baru.', 'success');
+                }
+            });
+            refDateInput?.addEventListener('change', () => {
+                if (invMonState.pm.rawProducts.length > 0) processInvPmInventoryData();
+            });
+            document.getElementById('inv-pm-select-all-checkbox')?.addEventListener('change', function() {
+                toggleInvPmSelectAll(this.checked);
+            });
+            document.getElementById('inv-pm-clear-selection-btn')?.addEventListener('click', clearInvPmSelection);
+            document.getElementById('inv-pm-transfer-qc-btn')?.addEventListener('click', transferCheckedInvPmToQc);
+            document.getElementById('inv-pm-export-excel-btn')?.addEventListener('click', exportInvPmToExcel);
+            document.getElementById('inv-pm-prev-btn')?.addEventListener('click', () => {
+                if (invMonState.pm.currentPage > 1) { invMonState.pm.currentPage--; renderInvPmTable(); }
+            });
+            document.getElementById('inv-pm-next-btn')?.addEventListener('click', () => {
+                const totalPages = Math.ceil(invMonState.pm.filteredProducts.length / invMonState.pm.rowsPerPage);
+                if (invMonState.pm.currentPage < totalPages) { invMonState.pm.currentPage++; renderInvPmTable(); }
+            });
+
+            // Tab 2 Defect controls
+            document.getElementById('inv-def-search-input')?.addEventListener('input', () => {
+                invMonState.defect.currentPage = 1;
+                applyInvDefectFilters();
+            });
+            document.getElementById('inv-def-filter')?.addEventListener('change', () => {
+                invMonState.defect.currentPage = 1;
+                applyInvDefectFilters();
+            });
+            document.getElementById('inv-def-export-btn')?.addEventListener('click', exportInvDefectToExcel);
+            document.getElementById('inv-def-prev-btn')?.addEventListener('click', () => {
+                if (invMonState.defect.currentPage > 1) { invMonState.defect.currentPage--; renderInvDefectTable(); }
+            });
+            document.getElementById('inv-def-next-btn')?.addEventListener('click', () => {
+                const totalPages = Math.ceil(invMonState.defect.filteredRows.length / invMonState.defect.rowsPerPage);
+                if (invMonState.defect.currentPage < totalPages) { invMonState.defect.currentPage++; renderInvDefectTable(); }
+            });
+
+            // Tab 3 Packaging controls
+            document.getElementById('inv-pkg-search-input')?.addEventListener('input', () => {
+                invMonState.packaging.currentPage = 1;
+                applyInvPackagingFilters();
+            });
+            document.getElementById('inv-pkg-filter')?.addEventListener('change', () => {
+                invMonState.packaging.currentPage = 1;
+                applyInvPackagingFilters();
+            });
+            document.getElementById('inv-pkg-recalc-btn')?.addEventListener('click', () => {
+                recomputeInvPackagingRows();
+                showInvBanner('Perhitungan Avg Pemakaian & DOI Packaging berhasil diperbarui.', 'success');
+            });
+            document.getElementById('inv-pkg-export-btn')?.addEventListener('click', exportInvPackagingToExcel);
+            document.getElementById('inv-pkg-prev-btn')?.addEventListener('click', () => {
+                if (invMonState.packaging.currentPage > 1) { invMonState.packaging.currentPage--; renderInvPackagingTable(); }
+            });
+            document.getElementById('inv-pkg-next-btn')?.addEventListener('click', () => {
+                const totalPages = Math.ceil(invMonState.packaging.filteredRows.length / invMonState.packaging.rowsPerPage);
+                if (invMonState.packaging.currentPage < totalPages) { invMonState.packaging.currentPage++; renderInvPackagingTable(); }
+            });
+        }
 
         function initInventoryView() {
-            setNumericInputValue('inv-cfg-near-exp', inventoryConfig.nearExpiryDays || 90);
-            setNumericInputValue('inv-cfg-dead-days', inventoryConfig.deadStockDays || 90);
-            setNumericInputValue('inv-cfg-over-doi', inventoryConfig.overDoiDays || 90);
-            renderInventoryControlView();
+            bindInventoryMonitorEventsOnce();
+            switchInventoryMainTab(invMonState.activeTab || 'pm_dm');
+            updateInvFolderStatusPills();
         }
 
-        function setInventoryControlTab(tab) {
-            currentInventoryControlTab = tab || 'ALL';
-            renderInventoryControlView();
-        }
-
-        function updateInventoryThresholds() {
-            inventoryConfig.nearExpiryDays = Math.max(1, Math.round(getNumericInputValue('inv-cfg-near-exp', 90)) || 90);
-            inventoryConfig.deadStockDays = Math.max(1, Math.round(getNumericInputValue('inv-cfg-dead-days', 90)) || 90);
-            inventoryConfig.overDoiDays = Math.max(1, Math.round(getNumericInputValue('inv-cfg-over-doi', 90)) || 90);
-            setNumericInputValue('inv-cfg-near-exp', inventoryConfig.nearExpiryDays);
-            setNumericInputValue('inv-cfg-dead-days', inventoryConfig.deadStockDays);
-            setNumericInputValue('inv-cfg-over-doi', inventoryConfig.overDoiDays);
-            saveAppStateToLocal();
-            syncConfigToSheet();
-            renderInventoryControlView();
-        }
+        function setInventoryControlTab() {}
+        function updateInventoryThresholds() {}
 
         function buildInventoryAuditDataset() {
             const nearExpDays = Number(inventoryConfig.nearExpiryDays || 90);
@@ -22740,165 +24836,7 @@ function doPost(e) {
         }
 
         function renderInventoryControlView() {
-            const dataset = buildInventoryAuditDataset();
-            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-            setTxt('inv-hero-sku-badge', `${dataset.length} SKU`);
-
-            const counts = {
-                MINUS: dataset.filter(x => x.isMinus).length,
-                OVER: dataset.filter(x => x.isOverStock).length,
-                DEAD: dataset.filter(x => x.isDeadStock).length,
-                EXPIRED: dataset.filter(x => x.isExpired || x.isNearExp).length,
-                DOI: dataset.filter(x => x.isDoiAlert).length,
-                FIFO: dataset.filter(x => x.isFifoAlert).length,
-                DOUBLE_SKU: dataset.filter(x => x.isDoubleSku).length,
-                NO_RACK: dataset.filter(x => x.isNoRack).length
-            };
-            setTxt('inv-stat-minus', counts.MINUS);
-            setTxt('inv-stat-over', counts.OVER);
-            setTxt('inv-stat-dead', counts.DEAD);
-            setTxt('inv-stat-expired', counts.EXPIRED);
-            setTxt('inv-stat-doi', counts.DOI);
-            setTxt('inv-stat-fifo', counts.FIFO);
-            setTxt('inv-stat-double', counts.DOUBLE_SKU);
-            setTxt('inv-stat-norack', counts.NO_RACK);
-
-            // Highlight kartu kontrol aktif
-            const cardRingMap = {
-                MINUS: 'border-rose-500 ring-2 ring-rose-500/15 bg-rose-50/40',
-                OVER: 'border-amber-500 ring-2 ring-amber-500/15 bg-amber-50/40',
-                DEAD: 'border-slate-600 ring-2 ring-slate-500/15 bg-slate-100/70',
-                EXPIRED: 'border-pink-500 ring-2 ring-pink-500/15 bg-pink-50/40',
-                DOI: 'border-indigo-500 ring-2 ring-indigo-500/15 bg-indigo-50/40',
-                FIFO: 'border-emerald-500 ring-2 ring-emerald-500/15 bg-emerald-50/40',
-                DOUBLE_SKU: 'border-purple-500 ring-2 ring-purple-500/15 bg-purple-50/40',
-                NO_RACK: 'border-orange-500 ring-2 ring-orange-500/15 bg-orange-50/40'
-            };
-            Object.keys(cardRingMap).forEach(key => {
-                const card = document.getElementById(`inv-card-${key}`);
-                if (!card) return;
-                const active = currentInventoryControlTab === key;
-                card.className = `text-left p-3 rounded-2xl border-2 shadow-sm transition ${active ? cardRingMap[key] : 'bg-white border-slate-200/80 hover:border-slate-300'}`;
-            });
-            const allBtn = document.getElementById('inv-tab-btn-ALL');
-            if (allBtn) {
-                allBtn.className = currentInventoryControlTab === 'ALL'
-                    ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold border transition bg-teal-600 text-white border-teal-600'
-                    : 'px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
-            }
-
-            const tabDescMap = {
-                ALL: 'Menampilkan seluruh SKU Master Barang & hasil audit kontrol.',
-                MINUS: 'Menampilkan SKU dengan Stock Sistem di bawah 0 (Stock Minus).',
-                OVER: `Menampilkan SKU dengan Stock > Max Stock atau DOI >= ${inventoryConfig.overDoiDays} hari.`,
-                DEAD: `Menampilkan SKU berstok > 0 tanpa pergerakan >= ${inventoryConfig.deadStockDays} hari / Avg Out = 0.`,
-                EXPIRED: `Menampilkan SKU Expired atau mendekati Expired (<= ${inventoryConfig.nearExpiryDays} hari).`,
-                DOI: `Menampilkan kontrol Days of Inventory (Low DOI <= ${inventoryConfig.lowDoiDays}h & Over DOI >= ${inventoryConfig.overDoiDays}h).`,
-                FIFO: 'Menampilkan urutan prioritas keluarkan batch (First In / Earliest Expired First Out).',
-                DOUBLE_SKU: 'Menampilkan duplikasi kode SKU, Barcode, atau Nama Produk pada database.',
-                NO_RACK: 'Menampilkan SKU yang belum memiliki lokasi No. Rack.'
-            };
-            setTxt('inv-active-tab-desc', tabDescMap[currentInventoryControlTab] || '');
-
-            // Brand Filter
-            const brandSel = document.getElementById('inv-brand-filter');
-            if (brandSel) {
-                const prev = brandSel.value || 'ALL';
-                const brands = Array.from(new Set(dataset.map(x => x.brand).filter(b => b && b !== '-'))).sort((a, b) => a.localeCompare(b, 'id'));
-                brandSel.innerHTML = `<option value="ALL">Semua Brand</option>` + brands.map(b => `<option value="${escapeHtmlText(b)}">${escapeHtmlText(b)}</option>`).join('');
-                brandSel.value = brands.includes(prev) ? prev : 'ALL';
-            }
-
-            const q = (document.getElementById('inv-search-input')?.value || '').toLowerCase().trim();
-            const brandFilter = brandSel?.value || 'ALL';
-
-            let filtered = dataset.filter(x => {
-                if (currentInventoryControlTab === 'MINUS' && !x.isMinus) return false;
-                if (currentInventoryControlTab === 'OVER' && !x.isOverStock) return false;
-                if (currentInventoryControlTab === 'DEAD' && !x.isDeadStock) return false;
-                if (currentInventoryControlTab === 'EXPIRED' && !(x.isExpired || x.isNearExp)) return false;
-                if (currentInventoryControlTab === 'DOI' && !x.isDoiAlert) return false;
-                if (currentInventoryControlTab === 'FIFO' && !x.isFifoAlert) return false;
-                if (currentInventoryControlTab === 'DOUBLE_SKU' && !x.isDoubleSku) return false;
-                if (currentInventoryControlTab === 'NO_RACK' && !x.isNoRack) return false;
-                if (brandFilter !== 'ALL' && x.brand !== brandFilter) return false;
-                if (q) {
-                    const hay = `${x.sku} ${x.name} ${x.barcode} ${x.brand} ${x.noRack}`.toLowerCase();
-                    if (!hay.includes(q)) return false;
-                }
-                return true;
-            });
-
-            if (currentInventoryControlTab === 'FIFO' || currentInventoryControlTab === 'EXPIRED') {
-                filtered.sort((a, b) => (a.earliestExpiry || '9999-12-31').localeCompare(b.earliestExpiry || '9999-12-31'));
-            } else if (currentInventoryControlTab === 'DOI') {
-                filtered.sort((a, b) => (a.doi ?? 99999) - (b.doi ?? 99999));
-            } else if (currentInventoryControlTab === 'MINUS') {
-                filtered.sort((a, b) => a.stock - b.stock);
-            }
-
-            const tbody = document.getElementById('inv-table-body');
-            if (!tbody) return;
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="py-12 text-center text-slate-400">Tidak ada SKU pada kontrol audit ini. ${masterBarangData.length === 0 ? 'Tambahkan Master Barang atau Import Stock CSV terlebih dahulu.' : ''}</td></tr>`;
-                refreshLucideIcons(tbody);
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(x => {
-                const badges = [];
-                if (x.isMinus) badges.push(`<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">Stock Minus</span>`);
-                if (x.isOverStock) badges.push(`<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">Over Stock</span>`);
-                if (x.isDeadStock) badges.push(`<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold text-[10px]">Dead Stock</span>`);
-                if (x.isExpired) badges.push(`<span class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold text-[10px]">Expired</span>`);
-                else if (x.isNearExp) badges.push(`<span class="px-2 py-0.5 rounded bg-pink-100 text-pink-700 font-bold text-[10px]">Near Exp (${x.expDiff}h)</span>`);
-                if (x.isLowDoi) badges.push(`<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold text-[10px]">DOI Kritis</span>`);
-                if (x.isDoubleSku) badges.push(`<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-700 font-bold text-[10px]">Double (${escapeHtmlText(x.doubleReasons.join(', '))})</span>`);
-                if (x.isNoRack) badges.push(`<span class="px-2 py-0.5 rounded bg-orange-100 text-orange-700 font-bold text-[10px]">No Rack</span>`);
-                if (badges.length === 0) badges.push(`<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">Sehat</span>`);
-
-                const fifoHtml = x.fifoBatches.slice(0, 2).map((b, i) => `
-                    <div class="text-[10px] ${i === 0 ? 'font-bold text-emerald-700' : 'text-slate-500'}">
-                        #${i + 1} ${b.expiryDate ? formatDateIndo(b.expiryDate) : 'Non-Exp'} • ${escapeHtmlText(b.noRack)} (${b.qty})
-                    </div>
-                `).join('');
-
-                const safeSku = escapeHtmlText(x.sku).replace(/'/g, "\\'");
-
-                return `
-                    <tr class="hover:bg-teal-50/30 transition">
-                        <td class="py-3 px-4">
-                            <div class="font-mono text-xs font-extrabold text-teal-800">${escapeHtmlText(x.sku)}</div>
-                            <div class="font-bold text-slate-900 text-xs sm:text-sm">${escapeHtmlText(x.name)}</div>
-                            <div class="text-[11px] text-slate-400">${escapeHtmlText(x.brand)} • BC: ${escapeHtmlText(x.barcode)}</div>
-                        </td>
-                        <td class="py-3 px-3 whitespace-nowrap">
-                            ${x.isNoRack
-                                ? `<button type="button" onclick="assignInventorySkuRack('${safeSku}')" class="px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-700 text-[11px] font-bold transition">+ Isi Rack</button>`
-                                : `<span class="px-2 py-1 rounded-lg bg-slate-100 font-mono text-xs font-bold text-slate-800">${escapeHtmlText(x.noRack)}</span>`
-                            }
-                        </td>
-                        <td class="py-3 px-3 text-right font-extrabold tabular-nums ${x.isMinus ? 'text-rose-600' : x.isOverStock ? 'text-amber-600' : 'text-slate-900'}">
-                            ${x.stock.toLocaleString('id-ID')}
-                        </td>
-                        <td class="py-3 px-3 text-right text-xs text-slate-500 tabular-nums">${x.minStock} / ${x.maxStock}</td>
-                        <td class="py-3 px-3 text-right text-xs font-semibold text-slate-700 tabular-nums">${x.avgDailyOut}/hr</td>
-                        <td class="py-3 px-3 text-right text-xs font-extrabold tabular-nums ${x.isLowDoi ? 'text-rose-600' : x.isOverDoi ? 'text-amber-600' : 'text-indigo-700'}">
-                            ${x.doi !== null ? `${x.doi} hr` : '-'}
-                        </td>
-                        <td class="py-3 px-3">${fifoHtml || '<span class="text-xs text-slate-400">-</span>'}</td>
-                        <td class="py-3 px-4">
-                            <div class="flex flex-wrap gap-1">${badges.join('')}</div>
-                        </td>
-                        <td class="py-3 px-4 text-right whitespace-nowrap">
-                            <button type="button" onclick="openInventoryStockModal('${safeSku}')" class="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-bold transition">
-                                Atur Stok
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-            refreshLucideIcons(tbody);
+            // Dipertahankan sebagai stub aman untuk kompatibilitas modal/KPI lama.
         }
 
         function assignInventorySkuRack(sku) {
