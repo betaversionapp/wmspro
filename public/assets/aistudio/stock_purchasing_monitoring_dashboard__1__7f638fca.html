@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock & Purchasing Monitoring System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SheetJS (XLSX) untuk membaca dan export file Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom Scrollbar untuk tabel */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm">
+                    <i data-lucide="package-search" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">Purchasing & Stock Monitor</h1>
+                    <p class="text-xs text-slate-500">Analisis Key Report Purchasing (DM & PM)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <!-- Tanggal Acuan Expired -->
+                <div class="hidden md:flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                    <i data-lucide="calendar" class="w-4 h-4 text-slate-500"></i>
+                    <span class="text-xs font-medium text-slate-600">Tgl Acuan:</span>
+                    <input type="date" id="refDateInput" class="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none">
+                </div>
+
+                <!-- Tombol Pilih Folder Komputer -->
+                <label for="fallbackFolderInput" id="selectFolderBtn" class="cursor-pointer inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-xl shadow-sm transition-all active:scale-95">
+                    <i data-lucide="folder-open" class="w-4 h-4"></i>
+                    <span>Pilih Folder Data</span>
+                </label>
+
+                <!-- Tombol Refresh dari Folder Terhubung -->
+                <button id="refreshFolderBtn" type="button" class="hidden cursor-pointer inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-3 py-2 rounded-xl shadow-sm transition-all active:scale-95" title="Baca ulang file terbaru dari folder yang dipilih">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Refresh Folder</span>
+                </button>
+
+                <!-- Input Fallback Tersembunyi untuk pemilihan folder -->
+                <input type="file" id="fallbackFolderInput" webkitdirectory directory multiple class="hidden">
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Notification Banner / Message Box -->
+        <div id="statusBanner" class="hidden rounded-xl p-4 border flex items-center justify-between transition-all">
+            <div class="flex items-center gap-3">
+                <i id="statusIcon" data-lucide="info" class="w-5 h-5"></i>
+                <span id="statusText" class="text-sm font-medium"></span>
+            </div>
+            <button type="button" onclick="document.getElementById('statusBanner').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- File Info & Min-Max Reorder Parameter Bar -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-2 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-md">Koneksi Folder Lokal</span>
+                    <span id="fileNameDisplay" class="text-sm font-semibold text-slate-800">Belum terhubung ke folder komputer</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="targetFileNameInput" class="text-xs font-medium text-slate-600 flex items-center gap-1">
+                        <i data-lucide="file-search" class="w-3.5 h-3.5 text-indigo-600"></i>
+                        <span>Nama File Dicari:</span>
+                    </label>
+                    <input type="text" id="targetFileNameInput" value="Kay report purchasing" placeholder="Ketik nama file..." class="px-2.5 py-1 text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-lg w-56 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <span class="text-[11px] text-slate-400">(.xlsx / .xls / .csv)</span>
+                </div>
+                <p id="reportMetaDisplay" class="text-xs text-slate-500">Sesuaikan nama file di atas, lalu klik <b>"Pilih Folder Data"</b> untuk membaca langsung dari folder komputer Anda.</p>
+            </div>
+
+            <!-- Parameter Min & Max Re-order PM ke DM -->
+            <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="sliders" class="w-4 h-4 text-indigo-600"></i>
+                    <span class="text-xs font-bold text-slate-700">Setting Re-Order PM ke DM (Bulan Cover):</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label for="minMonthsInput" class="text-xs text-slate-600 font-medium">Min (Bulan):</label>
+                    <input type="number" id="minMonthsInput" value="1" min="0.1" step="0.5" class="w-16 px-2 py-1 text-xs font-bold text-center bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div class="flex items-center gap-2">
+                    <label for="maxMonthsInput" class="text-xs text-slate-600 font-medium">Max (Bulan):</label>
+                    <input type="number" id="maxMonthsInput" value="2" min="0.5" step="0.5" class="w-16 px-2 py-1 text-xs font-bold text-center bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <button id="recalcBtn" type="button" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">
+                    Hitung Ulang
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI Summary Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Card 1: Total SKU & Aktif No Sales -->
+            <div onclick="applyQuickFilter('AKTIF_NO_SALES')" class="cursor-pointer group bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-amber-400 hover:shadow-md transition-all">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">SKU Aktif (No Sales)</p>
+                        <h3 id="kpiAktifNoSales" class="text-2xl font-bold text-slate-900 mt-1">0</h3>
+                    </div>
+                    <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl group-hover:scale-110 transition-transform">
+                        <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">NonAktif = 0 & AvgSales = 0</span>
+                    <span class="text-amber-600 font-semibold group-hover:underline">Lihat &rarr;</span>
+                </div>
+            </div>
+
+            <!-- Card 2: OOS DM -->
+            <div onclick="applyQuickFilter('OOS_DM')" class="cursor-pointer group bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-rose-400 hover:shadow-md transition-all">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">SKU OOS di DM</p>
+                        <h3 id="kpiOosDm" class="text-2xl font-bold text-rose-600 mt-1">0</h3>
+                    </div>
+                    <div class="p-2.5 bg-rose-50 text-rose-600 rounded-xl group-hover:scale-110 transition-transform">
+                        <i data-lucide="warehouse" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">QtyDM = 0 & AvgSales &gt; 0</span>
+                    <span class="text-rose-600 font-semibold group-hover:underline">Lihat &rarr;</span>
+                </div>
+            </div>
+
+            <!-- Card 3: OOS PM -->
+            <div onclick="applyQuickFilter('OOS_PM')" class="cursor-pointer group bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-orange-400 hover:shadow-md transition-all">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">SKU OOS di PM</p>
+                        <h3 id="kpiOosPm" class="text-2xl font-bold text-orange-600 mt-1">0</h3>
+                    </div>
+                    <div class="p-2.5 bg-orange-50 text-orange-600 rounded-xl group-hover:scale-110 transition-transform">
+                        <i data-lucide="store" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">QtyPM = 0 & AvgSales &gt; 0</span>
+                    <span class="text-orange-600 font-semibold group-hover:underline">Lihat &rarr;</span>
+                </div>
+            </div>
+
+            <!-- Card 4: Re-order PM ke DM -->
+            <div onclick="applyQuickFilter('NEED_REORDER')" class="cursor-pointer group bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-indigo-400 hover:shadow-md transition-all">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Perlu Re-Order PM &rarr; DM</p>
+                        <h3 id="kpiReorder" class="text-2xl font-bold text-indigo-600 mt-1">0</h3>
+                    </div>
+                    <div class="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl group-hover:scale-110 transition-transform">
+                        <i data-lucide="truck" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">QtyPM &lt; Min, QtyDM &gt; 0 &amp; Sales &gt; 0</span>
+                    <span class="text-indigo-600 font-semibold group-hover:underline">Lihat &rarr;</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary Analytics Grid: Expired Monitoring & Pareto Moving Classification -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Panel 5: Monitoring Expired Date -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="clock" class="w-5 h-5 text-rose-500"></i>
+                        <h2 class="text-sm font-bold text-slate-800">Monitoring Masa Kadaluarsa (Expired)</h2>
+                    </div>
+                    <span class="text-xs text-slate-400">Klik kartu untuk filter</span>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div onclick="applyQuickFilter('EXP_1M')" class="cursor-pointer bg-rose-50/70 hover:bg-rose-100/80 border border-rose-200 rounded-xl p-3.5 transition-all">
+                        <p class="text-xs font-semibold text-rose-700">Expired &lt; 1 Bln</p>
+                        <p id="kpiExp1M" class="text-xl font-bold text-rose-800 mt-1">0</p>
+                        <p class="text-[11px] text-rose-600 mt-0.5">&le; 30 Hari / Lewat</p>
+                    </div>
+                    <div onclick="applyQuickFilter('EXP_6M')" class="cursor-pointer bg-amber-50/70 hover:bg-amber-100/80 border border-amber-200 rounded-xl p-3.5 transition-all">
+                        <p class="text-xs font-semibold text-amber-700">Near Exp &lt; 6 Bln</p>
+                        <p id="kpiExp6M" class="text-xl font-bold text-amber-800 mt-1">0</p>
+                        <p class="text-[11px] text-amber-600 mt-0.5">31 - 180 Hari</p>
+                    </div>
+                    <div onclick="applyQuickFilter('EXP_12M')" class="cursor-pointer bg-sky-50/70 hover:bg-sky-100/80 border border-sky-200 rounded-xl p-3.5 transition-all">
+                        <p class="text-xs font-semibold text-sky-700">Pengawasan &lt; 12 Bln</p>
+                        <p id="kpiExp12M" class="text-xl font-bold text-sky-800 mt-1">0</p>
+                        <p class="text-[11px] text-sky-600 mt-0.5">181 - 365 Hari</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel 6: Kriteria Product Moving (Pareto 80/20) -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="trending-up" class="w-5 h-5 text-emerald-600"></i>
+                        <h2 class="text-sm font-bold text-slate-800">Klasifikasi Product Moving (Pareto Sales)</h2>
+                    </div>
+                    <span class="text-xs text-slate-400">Berdasarkan Kontribusi Sales</span>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div onclick="applyQuickFilter('FAST_MOVING')" class="cursor-pointer bg-emerald-50/70 hover:bg-emerald-100/80 border border-emerald-200 rounded-xl p-3.5 transition-all">
+                        <p class="text-xs font-semibold text-emerald-700">Fast Moving</p>
+                        <p id="kpiFastMoving" class="text-xl font-bold text-emerald-800 mt-1">0</p>
+                        <p class="text-[11px] text-emerald-600 mt-0.5">Top 80% Kontribusi</p>
+                    </div>
+                    <div onclick="applyQuickFilter('SLOW_MOVING')" class="cursor-pointer bg-blue-50/70 hover:bg-blue-100/80 border border-blue-200 rounded-xl p-3.5 transition-all">
+                        <p class="text-xs font-semibold text-blue-700">Slow Moving</p>
+                        <p id="kpiSlowMoving" class="text-xl font-bold text-blue-800 mt-1">0</p>
+                        <p class="text-[11px] text-blue-600 mt-0.5">Sisa 20% Kontribusi</p>
+                    </div>
+                    <div onclick="applyQuickFilter('NON_MOVING')" class="cursor-pointer bg-slate-100 hover:bg-slate-200/80 border border-slate-300 rounded-xl p-3.5 transition-all">
+                        <p class="text-xs font-semibold text-slate-700">Non Moving</p>
+                        <p id="kpiNonMoving" class="text-xl font-bold text-slate-800 mt-1">0</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5">Ada Stock, AvgSales=0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data List View Section -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Toolbar Filter & Search -->
+            <div class="p-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/50">
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="searchInput" placeholder="Cari Kode, Barcode, Nama Barang..." class="pl-9 pr-4 py-2 text-sm bg-white border border-slate-300 rounded-xl w-64 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+
+                    <select id="categoryFilter" class="py-2 px-3 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none font-medium text-slate-700">
+                        <option value="ALL">Semua Kriteria (0 SKU)</option>
+                        <option value="AKTIF_NO_SALES">SKU Aktif (No Sales)</option>
+                        <option value="OOS_DM">OOS di DM (QtyDM=0, Sales&gt;0)</option>
+                        <option value="OOS_PM">OOS di PM (QtyPM=0, Sales&gt;0)</option>
+                        <option value="NEED_REORDER">Perlu Re-Order PM ke DM</option>
+                        <option value="EXP_1M">Expired &lt; 1 Bulan</option>
+                        <option value="EXP_6M">Near Expired &lt; 6 Bulan</option>
+                        <option value="EXP_12M">Pengawasan &lt; 12 Bulan</option>
+                        <option value="FAST_MOVING">Fast Moving (80% Sales)</option>
+                        <option value="SLOW_MOVING">Slow Moving (20% Sales)</option>
+                        <option value="NON_MOVING">Non Moving (Stock &gt; 0, Sales=0)</option>
+                    </select>
+
+                    <button id="resetFilterBtn" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-800 px-2.5 py-2 rounded-lg hover:bg-slate-200/60 transition-colors">
+                        Reset Filter
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="exportExcelBtn" type="button" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-xl shadow-sm transition-all active:scale-95">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        <span>Export Excel (Text Format)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Table Wrapper -->
+            <div class="overflow-x-auto max-h-[560px]">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-100 sticky top-0 z-10 text-[11px] font-bold uppercase text-slate-600 tracking-wider border-b border-slate-200">
+                        <tr>
+                            <th class="py-3 px-3">KodeItem</th>
+                            <th class="py-3 px-3">BarcodeInter</th>
+                            <th class="py-3 px-3 min-w-[200px]">NamaBarang</th>
+                            <th class="py-3 px-3">Brand / Cat</th>
+                            <th class="py-3 px-3 text-right">HargaJual</th>
+                            <th class="py-3 px-3 text-center">Status</th>
+                            <th class="py-3 px-3">ExpiredDate</th>
+                            <th class="py-3 px-3 text-right bg-indigo-50/50">QtyDM</th>
+                            <th class="py-3 px-3 text-right bg-indigo-50/50">QtyPM</th>
+                            <th class="py-3 px-3 text-right">QtyOutlet</th>
+                            <th class="py-3 px-3 text-right">AvgSales (Month)</th>
+                            <th class="py-3 px-3 text-right">AvgSales (Hari)</th>
+                            <th class="py-3 px-3 text-right">DOI PM (Hari)</th>
+                            <th class="py-3 px-3 text-center">Moving</th>
+                            <th class="py-3 px-3 text-right bg-amber-50/60">Min PM</th>
+                            <th class="py-3 px-3 text-right bg-amber-50/60">Max PM</th>
+                            <th class="py-3 px-3 text-right bg-emerald-50/70 text-emerald-800">Re-Order (PM&rarr;DM)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody" class="divide-y divide-slate-100 text-xs text-slate-700">
+                        <tr>
+                            <td colspan="17" class="py-16 text-center text-slate-400">
+                                <div class="flex flex-col items-center justify-center gap-2">
+                                    <i data-lucide="folder-search" class="w-10 h-10 text-slate-300"></i>
+                                    <p class="text-sm font-medium text-slate-600">Pilih folder komputer yang berisi file "Kay report purchasing"</p>
+                                    <p class="text-xs">Klik tombol <b>"Pilih Folder Data"</b> di kanan atas untuk memuat data.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Footer -->
+            <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+                <div id="paginationInfo">Menampilkan 0 dari 0 SKU</div>
+                <div class="flex items-center gap-2">
+                    <button id="prevPageBtn" type="button" disabled class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium disabled:opacity-40 hover:bg-slate-50">Sebelumnya</button>
+                    <span id="pageIndicator" class="font-semibold px-2">Halaman 1</span>
+                    <button id="nextPageBtn" type="button" disabled class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium disabled:opacity-40 hover:bg-slate-50">Berikutnya</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Inisialisasi ikon Lucide
+        lucide.createIcons();
+
+        // State Aplikasi
+        let rawProducts = [];
+        let processedProducts = [];
+        let filteredProducts = [];
+        let currentPage = 1;
+        const rowsPerPage = 50;
+        let selectedDirHandle = null;
+        let fallbackFolderFiles = [];
+
+        // Set tanggal acuan default ke hari ini
+        const refDateInput = document.getElementById('refDateInput');
+        refDateInput.valueAsDate = new Date();
+
+        // Fungsi menampilkan pesan notifikasi
+        function showBanner(message, type = 'info') {
+            const banner = document.getElementById('statusBanner');
+            const text = document.getElementById('statusText');
+            const icon = document.getElementById('statusIcon');
+
+            banner.className = 'rounded-xl p-4 border flex items-center justify-between transition-all ';
+            if (type === 'success') {
+                banner.className += 'bg-emerald-50 border-emerald-200 text-emerald-800';
+                icon.setAttribute('data-lucide', 'check-circle-2');
+            } else if (type === 'error') {
+                banner.className += 'bg-rose-50 border-rose-200 text-rose-800';
+                icon.setAttribute('data-lucide', 'alert-triangle');
+            } else {
+                banner.className += 'bg-indigo-50 border-indigo-200 text-indigo-800';
+                icon.setAttribute('data-lucide', 'info');
+            }
+
+            text.textContent = message;
+            banner.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        // Aturan 1: Hilangkan tanda kutip (') di awal dan ubah ke format string/text agar angka 0 depan muncul
+        function cleanCodeText(val) {
+            if (val === null || val === undefined) return '';
+            return String(val).trim().replace(/^'+/, '').trim();
+        }
+
+        // Helper konversi angka (termasuk format "Rp10.000")
+        function parseNumeric(val) {
+            if (val === null || val === undefined || val === '') return 0;
+            if (typeof val === 'number') return val;
+            const cleaned = String(val).replace(/[^0-9.-]+/g, '');
+            const num = parseFloat(cleaned);
+            return isNaN(num) ? 0 : num;
+        }
+
+        // Helper parsing tanggal ExpiredDate (Excel serial date atau format teks tanggal)
+        function parseExcelDate(val) {
+            if (!val) return null;
+            if (val instanceof Date && !isNaN(val)) return val;
+
+            // Excel Serial Number
+            if (typeof val === 'number' && val > 20000) {
+                const utcDays = Math.floor(val - 25569);
+                const utcValue = utcDays * 86400;
+                return new Date(utcValue * 1000);
+            }
+
+            const str = String(val).trim().replace(/^'+/, '');
+            if (!str) return null;
+
+            // Format DD/MM/YYYY atau DD-MM-YYYY
+            const dmyMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+            if (dmyMatch) {
+                const day = parseInt(dmyMatch[1], 10);
+                const month = parseInt(dmyMatch[2], 10) - 1;
+                let year = parseInt(dmyMatch[3], 10);
+                if (year < 100) year += 2000;
+                const dt = new Date(year, month, day);
+                if (!isNaN(dt)) return dt;
+            }
+
+            const parsed = new Date(str);
+            return isNaN(parsed) ? null : parsed;
+        }
+
+        function formatDateID(dateObj) {
+            if (!dateObj) return '-';
+            return dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        // Fungsi Utama Memproses & Menghitung Semua Kriteria Bisnis (Poin 1 - 7)
+        function processInventoryData() {
+            if (rawProducts.length === 0) return;
+
+            const refDate = refDateInput.value ? new Date(refDateInput.value) : new Date();
+            refDate.setHours(0, 0, 0, 0);
+
+            const minMonths = parseFloat(document.getElementById('minMonthsInput').value) || 1;
+            const maxMonths = parseFloat(document.getElementById('maxMonthsInput').value) || 2;
+
+            // 1. Hitung total sales untuk basis Pareto 80%
+            let totalAllAvgSales = 0;
+            const enriched = rawProducts.map(item => {
+                const avgSales = item.averageSales;
+                if (avgSales > 0) {
+                    totalAllAvgSales += avgSales;
+                }
+
+                // Evaluasi Expired Date (Poin 5)
+                let expCategory = 'SAFE';
+                let daysToExp = null;
+                if (item.expiredDateObj) {
+                    const diffTime = item.expiredDateObj.getTime() - refDate.getTime();
+                    daysToExp = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    if (daysToExp <= 30) {
+                        expCategory = 'EXP_1M'; // Expired < 1 bulan (termasuk yang sudah lewat)
+                    } else if (daysToExp <= 180) {
+                        expCategory = 'EXP_6M'; // Near Expired < 6 bulan
+                    } else if (daysToExp <= 365) {
+                        expCategory = 'EXP_12M'; // Pengawasan < 12 bulan
+                    }
+                }
+
+                // Evaluasi Kriteria Status & OOS (Poin 2, 3, 4)
+                const isAktifNoSales = (item.nonAktif === 0 && avgSales === 0);
+                const isOosDm = (item.qtyDM <= 0 && avgSales > 0);
+                const isOosPm = (item.qtyPM <= 0 && avgSales > 0);
+
+                // Perhitungan AvgSales (Hari) & DOI PM (Hari)
+                const avgSalesDay = avgSales > 0 ? (avgSales / 30) : 0;
+                const doiPmDays = avgSalesDay > 0 ? Math.round(item.qtyPM / avgSalesDay) : null;
+
+                // Evaluasi Re-order Stock PM ke DM (Poin 7: jika stok DM kosong, tidak perlu re-order)
+                const minStockPm = Math.ceil(avgSales * minMonths);
+                const maxStockPm = Math.ceil(avgSales * maxMonths);
+                let reorderQty = 0;
+                let needReorder = false;
+
+                if (avgSales > 0 && item.qtyDM > 0 && item.qtyPM < minStockPm) {
+                    const idealOrder = maxStockPm - item.qtyPM;
+                    reorderQty = Math.min(idealOrder, item.qtyDM);
+                    if (reorderQty > 0) {
+                        needReorder = true;
+                    }
+                }
+
+                return {
+                    ...item,
+                    daysToExp,
+                    expCategory,
+                    isAktifNoSales,
+                    isOosDm,
+                    isOosPm,
+                    avgSalesDay,
+                    doiPmDays,
+                    minStockPm,
+                    maxStockPm,
+                    reorderQty,
+                    needReorder,
+                    movingClass: 'NONE'
+                };
+            });
+
+            // 2. Klasifikasi Pareto 80% Fast Moving, 20% Slow Moving, & Non Moving (Poin 6)
+            const sortedBySales = [...enriched].sort((a, b) => b.averageSales - a.averageSales);
+            let cumulativeSales = 0;
+            const fastMovingThreshold = totalAllAvgSales * 0.80;
+
+            sortedBySales.forEach(item => {
+                if (item.averageSales > 0) {
+                    if (cumulativeSales < fastMovingThreshold) {
+                        item.movingClass = 'FAST';
+                    } else {
+                        item.movingClass = 'SLOW';
+                    }
+                    cumulativeSales += item.averageSales;
+                } else {
+                    const totalStock = item.qtyDM + item.qtyPM + item.qtyOutlet;
+                    if (totalStock > 0) {
+                        item.movingClass = 'NON_MOVING';
+                    } else {
+                        item.movingClass = 'NO_STOCK_NO_SALES';
+                    }
+                }
+            });
+
+            processedProducts = enriched;
+            updateDashboardKPIs();
+            applyFilters();
+        }
+
+        // Update Ringkasan Kartu KPI
+        function updateDashboardKPIs() {
+            const totalSku = processedProducts.length;
+            const aktifNoSales = processedProducts.filter(p => p.isAktifNoSales).length;
+            const oosDm = processedProducts.filter(p => p.isOosDm).length;
+            const oosPm = processedProducts.filter(p => p.isOosPm).length;
+            const needReorder = processedProducts.filter(p => p.needReorder).length;
+
+            const exp1M = processedProducts.filter(p => p.expCategory === 'EXP_1M').length;
+            const exp6M = processedProducts.filter(p => p.expCategory === 'EXP_6M').length;
+            const exp12M = processedProducts.filter(p => p.expCategory === 'EXP_12M').length;
+
+            const fastMoving = processedProducts.filter(p => p.movingClass === 'FAST').length;
+            const slowMoving = processedProducts.filter(p => p.movingClass === 'SLOW').length;
+            const nonMoving = processedProducts.filter(p => p.movingClass === 'NON_MOVING').length;
+
+            document.getElementById('kpiAktifNoSales').textContent = aktifNoSales.toLocaleString('id-ID');
+            document.getElementById('kpiOosDm').textContent = oosDm.toLocaleString('id-ID');
+            document.getElementById('kpiOosPm').textContent = oosPm.toLocaleString('id-ID');
+            document.getElementById('kpiReorder').textContent = needReorder.toLocaleString('id-ID');
+
+            document.getElementById('kpiExp1M').textContent = exp1M.toLocaleString('id-ID');
+            document.getElementById('kpiExp6M').textContent = exp6M.toLocaleString('id-ID');
+            document.getElementById('kpiExp12M').textContent = exp12M.toLocaleString('id-ID');
+
+            document.getElementById('kpiFastMoving').textContent = fastMoving.toLocaleString('id-ID');
+            document.getElementById('kpiSlowMoving').textContent = slowMoving.toLocaleString('id-ID');
+            document.getElementById('kpiNonMoving').textContent = nonMoving.toLocaleString('id-ID');
+
+            const catFilter = document.getElementById('categoryFilter');
+            catFilter.options[0].text = `Semua Kriteria (${totalSku.toLocaleString('id-ID')} SKU)`;
+            catFilter.options[1].text = `SKU Aktif (No Sales) (${aktifNoSales})`;
+            catFilter.options[2].text = `OOS di DM (${oosDm})`;
+            catFilter.options[3].text = `OOS di PM (${oosPm})`;
+            catFilter.options[4].text = `Perlu Re-Order PM ke DM (${needReorder})`;
+            catFilter.options[5].text = `Expired < 1 Bulan (${exp1M})`;
+            catFilter.options[6].text = `Near Expired < 6 Bulan (${exp6M})`;
+            catFilter.options[7].text = `Pengawasan < 12 Bulan (${exp12M})`;
+            catFilter.options[8].text = `Fast Moving - 80% Sales (${fastMoving})`;
+            catFilter.options[9].text = `Slow Moving - 20% Sales (${slowMoving})`;
+            catFilter.options[10].text = `Non Moving (${nonMoving})`;
+        }
+
+        // Filter Cepat dari Kartu KPI
+        window.applyQuickFilter = function(filterCode) {
+            document.getElementById('categoryFilter').value = filterCode;
+            currentPage = 1;
+            applyFilters();
+        };
+
+        // Terapkan Pencarian & Filter Kategori
+        function applyFilters() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const cat = document.getElementById('categoryFilter').value;
+
+            filteredProducts = processedProducts.filter(p => {
+                let matchCat = true;
+                switch (cat) {
+                    case 'AKTIF_NO_SALES': matchCat = p.isAktifNoSales; break;
+                    case 'OOS_DM': matchCat = p.isOosDm; break;
+                    case 'OOS_PM': matchCat = p.isOosPm; break;
+                    case 'NEED_REORDER': matchCat = p.needReorder; break;
+                    case 'EXP_1M': matchCat = p.expCategory === 'EXP_1M'; break;
+                    case 'EXP_6M': matchCat = p.expCategory === 'EXP_6M'; break;
+                    case 'EXP_12M': matchCat = p.expCategory === 'EXP_12M'; break;
+                    case 'FAST_MOVING': matchCat = p.movingClass === 'FAST'; break;
+                    case 'SLOW_MOVING': matchCat = p.movingClass === 'SLOW'; break;
+                    case 'NON_MOVING': matchCat = p.movingClass === 'NON_MOVING'; break;
+                    default: matchCat = true;
+                }
+
+                if (!matchCat) return false;
+
+                if (query) {
+                    const hay = `${p.kodeItem} ${p.barcodeInter} ${p.namaBarang} ${p.brand} ${p.category}`.toLowerCase();
+                    return hay.includes(query);
+                }
+                return true;
+            });
+
+            renderTable();
+        }
+
+        // Render Tabel Data dengan Pagination
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            const totalItems = filteredProducts.length;
+            const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
+
+            if (currentPage > totalPages) currentPage = totalPages;
+            const startIdx = (currentPage - 1) * rowsPerPage;
+            const endIdx = Math.min(startIdx + rowsPerPage, totalItems);
+            const pageItems = filteredProducts.slice(startIdx, endIdx);
+
+            document.getElementById('paginationInfo').textContent = totalItems === 0
+                ? 'Menampilkan 0 dari 0 SKU'
+                : `Menampilkan ${startIdx + 1} - ${endIdx} dari ${totalItems.toLocaleString('id-ID')} SKU`;
+            document.getElementById('pageIndicator').textContent = `Halaman ${currentPage} / ${totalPages}`;
+            document.getElementById('prevPageBtn').disabled = currentPage <= 1;
+            document.getElementById('nextPageBtn').disabled = currentPage >= totalPages;
+
+            if (pageItems.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="17" class="py-12 text-center text-slate-400">
+                            Tidak ada data SKU yang sesuai dengan kriteria filter saat ini.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = pageItems.map(p => {
+                    const statusBadge = p.nonAktif === 0
+                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700">Aktif</span>'
+                        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 text-slate-600">NonAktif</span>';
+
+                    let expBadge = `<span class="text-slate-600">${formatDateID(p.expiredDateObj)}</span>`;
+                    if (p.expCategory === 'EXP_1M') {
+                        expBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-700" title="Sisa ${p.daysToExp} hari">${formatDateID(p.expiredDateObj)} (&lt;1 Bln)</span>`;
+                    } else if (p.expCategory === 'EXP_6M') {
+                        expBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-700" title="Sisa ${p.daysToExp} hari">${formatDateID(p.expiredDateObj)} (&lt;6 Bln)</span>`;
+                    } else if (p.expCategory === 'EXP_12M') {
+                        expBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-100 text-sky-700" title="Sisa ${p.daysToExp} hari">${formatDateID(p.expiredDateObj)} (&lt;12 Bln)</span>`;
+                    }
+
+                    let movingBadge = '<span class="text-slate-400 text-[10px]">-</span>';
+                    if (p.movingClass === 'FAST') {
+                        movingBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Fast Moving</span>';
+                    } else if (p.movingClass === 'SLOW') {
+                        movingBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">Slow Moving</span>';
+                    } else if (p.movingClass === 'NON_MOVING') {
+                        movingBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">Non Moving</span>';
+                    }
+
+                    const dmClass = p.isOosDm ? 'text-rose-600 font-bold bg-rose-50' : 'text-slate-700 font-medium';
+                    const pmClass = p.isOosPm ? 'text-orange-600 font-bold bg-orange-50' : 'text-slate-700 font-medium';
+
+                    const reorderCell = p.needReorder
+                        ? `<span class="inline-block px-2 py-0.5 rounded-md bg-emerald-600 text-white font-bold">${p.reorderQty.toLocaleString('id-ID')}</span>`
+                        : `<span class="text-slate-400">0</span>`;
+
+                    const avgSalesDayText = p.avgSalesDay > 0
+                        ? p.avgSalesDay.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 })
+                        : '0';
+                    const doiPmText = p.doiPmDays !== null
+                        ? `${p.doiPmDays.toLocaleString('id-ID')} hr`
+                        : '-';
+
+                    return `
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="py-2.5 px-3 font-mono font-semibold text-indigo-700 whitespace-nowrap">${p.kodeItem}</td>
+                            <td class="py-2.5 px-3 font-mono text-slate-600 whitespace-nowrap">${p.barcodeInter}</td>
+                            <td class="py-2.5 px-3 font-medium text-slate-900">${p.namaBarang}</td>
+                            <td class="py-2.5 px-3 text-slate-500 text-[11px]">${p.brand || '-'} / ${p.category || '-'}</td>
+                            <td class="py-2.5 px-3 text-right whitespace-nowrap">Rp ${p.hargaJual.toLocaleString('id-ID')}</td>
+                            <td class="py-2.5 px-3 text-center">${statusBadge}</td>
+                            <td class="py-2.5 px-3 whitespace-nowrap">${expBadge}</td>
+                            <td class="py-2.5 px-3 text-right ${dmClass}">${p.qtyDM.toLocaleString('id-ID')}</td>
+                            <td class="py-2.5 px-3 text-right ${pmClass}">${p.qtyPM.toLocaleString('id-ID')}</td>
+                            <td class="py-2.5 px-3 text-right text-slate-600">${p.qtyOutlet.toLocaleString('id-ID')}</td>
+                            <td class="py-2.5 px-3 text-right font-semibold text-slate-900">${p.averageSales.toLocaleString('id-ID')}</td>
+                            <td class="py-2.5 px-3 text-right text-slate-700">${avgSalesDayText}</td>
+                            <td class="py-2.5 px-3 text-right font-medium text-slate-700 whitespace-nowrap">${doiPmText}</td>
+                            <td class="py-2.5 px-3 text-center whitespace-nowrap">${movingBadge}</td>
+                            <td class="py-2.5 px-3 text-right text-slate-600 bg-amber-50/30">${p.minStockPm.toLocaleString('id-ID')}</td>
+                            <td class="py-2.5 px-3 text-right text-slate-600 bg-amber-50/30">${p.maxStockPm.toLocaleString('id-ID')}</td>
+                            <td class="py-2.5 px-3 text-right bg-emerald-50/40">${reorderCell}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Parsing File Excel / CSV dari Buffer
+        function parseExcelBuffer(arrayBuffer, fileName, folderLabel = '') {
+            try {
+                const data = new Uint8Array(arrayBuffer);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+
+                const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+                let headerRowIdx = -1;
+                for (let i = 0; i < Math.min(15, rows.length); i++) {
+                    const rowStr = rows[i].map(c => String(c).trim().toLowerCase());
+                    if (rowStr.includes('kodeitem') && rowStr.includes('namabarang')) {
+                        headerRowIdx = i;
+                        break;
+                    }
+                }
+
+                if (headerRowIdx === -1) {
+                    showBanner('Header "KodeItem" dan "NamaBarang" tidak ditemukan pada baris 1-15.', 'error');
+                    return;
+                }
+
+                const headers = rows[headerRowIdx].map(h => String(h).trim().toLowerCase());
+                const getColIdx = (name) => headers.indexOf(name.toLowerCase());
+
+                const idxBrand = getColIdx('Brand');
+                const idxCategory = getColIdx('Category');
+                const idxKode = getColIdx('KodeItem');
+                const idxBarcode = getColIdx('BarcodeInter');
+                const idxExpired = getColIdx('ExpiredDate');
+                const idxNama = getColIdx('NamaBarang');
+                const idxHarga = getColIdx('HargaJual');
+                const idxContinue = getColIdx('Continue');
+                const idxNonAktif = getColIdx('NonAktif');
+                const idxQtyDM = getColIdx('QtyDM');
+                const idxQtyPM = getColIdx('QtyPM');
+                const idxQtyOutlet = getColIdx('QtyOutlet');
+                const idxAvgSales = getColIdx('AverageSales');
+
+                const monthNames = ['JanSales', 'FebSales', 'MarSales', 'AprSales', 'MeiSales', 'JunSales', 'JulSales', 'AugSales', 'SepSales', 'OctSales', 'NovSales', 'DecSales'];
+                const monthIndices = monthNames.map(m => getColIdx(m));
+
+                const parsedList = [];
+                for (let r = headerRowIdx + 1; r < rows.length; r++) {
+                    const row = rows[r];
+                    if (!row || row.length === 0) continue;
+
+                    const kodeRaw = idxKode >= 0 ? row[idxKode] : '';
+                    const namaRaw = idxNama >= 0 ? row[idxNama] : '';
+                    if (!kodeRaw && !namaRaw) continue;
+
+                    const kodeClean = cleanCodeText(kodeRaw);
+                    const barcodeClean = idxBarcode >= 0 ? cleanCodeText(row[idxBarcode]) : '';
+                    const expRaw = idxExpired >= 0 ? row[idxExpired] : '';
+                    const expDateObj = parseExcelDate(expRaw);
+
+                    let avgSalesVal = idxAvgSales >= 0 ? parseNumeric(row[idxAvgSales]) : 0;
+                    if (idxAvgSales === -1) {
+                        const sumMonths = monthIndices.reduce((acc, idx) => acc + (idx >= 0 ? parseNumeric(row[idx]) : 0), 0);
+                        avgSalesVal = Math.floor(sumMonths / 11);
+                    }
+
+                    parsedList.push({
+                        brand: idxBrand >= 0 ? String(row[idxBrand]).trim() : '',
+                        category: idxCategory >= 0 ? String(row[idxCategory]).trim() : '',
+                        kodeItem: kodeClean,
+                        barcodeInter: barcodeClean,
+                        expiredDateRaw: expRaw,
+                        expiredDateObj: expDateObj,
+                        namaBarang: String(namaRaw).trim(),
+                        hargaJual: idxHarga >= 0 ? parseNumeric(row[idxHarga]) : 0,
+                        continueFlag: idxContinue >= 0 ? parseNumeric(row[idxContinue]) : 0,
+                        nonAktif: idxNonAktif >= 0 ? parseNumeric(row[idxNonAktif]) : 0,
+                        qtyDM: idxQtyDM >= 0 ? parseNumeric(row[idxQtyDM]) : 0,
+                        qtyPM: idxQtyPM >= 0 ? parseNumeric(row[idxQtyPM]) : 0,
+                        qtyOutlet: idxQtyOutlet >= 0 ? parseNumeric(row[idxQtyOutlet]) : 0,
+                        averageSales: avgSalesVal
+                    });
+                }
+
+                if (parsedList.length === 0) {
+                    showBanner('File terbaca, namun tidak ada baris data produk di bawah header.', 'error');
+                    return;
+                }
+
+                rawProducts = parsedList;
+                document.getElementById('fileNameDisplay').textContent = folderLabel ? `${folderLabel} / ${fileName}` : fileName;
+                const metaRow1 = rows[0] ? rows[0].filter(Boolean).join(' ') : '';
+                const metaRow2 = rows[1] ? rows[1].filter(Boolean).join(' ') : '';
+                document.getElementById('reportMetaDisplay').textContent = `${metaRow1} ${metaRow2}`.trim() || `Total ${parsedList.length} SKU berhasil dimuat dari folder lokal.`;
+
+                processInventoryData();
+                showBanner(`Berhasil membaca file "${fileName}" (${parsedList.length.toLocaleString('id-ID')} SKU). Tanda kutip telah dibersihkan.`, 'success');
+            } catch (err) {
+                console.error(err);
+                showBanner('Gagal memproses struktur file Excel/CSV: ' + err.message, 'error');
+            }
+        }
+
+        // Ambil kata kunci nama file dari kolom input
+        function getTargetFileKeyword() {
+            const val = document.getElementById('targetFileNameInput').value.trim().toLowerCase();
+            return val || 'kay report purchasing';
+        }
+
+        // Fungsi Mencari & Membaca File Target di dalam Folder (File System Access API)
+        async function readTargetFileFromDirectory(dirHandle) {
+            try {
+                const keyword = getTargetFileKeyword();
+                let matchedFileHandle = null;
+
+                for await (const entry of dirHandle.values()) {
+                    if (entry.kind === 'file') {
+                        const lowerName = entry.name.toLowerCase();
+                        const isValidExt = lowerName.endsWith('.xlsx') || lowerName.endsWith('.xls') || lowerName.endsWith('.csv');
+                        if (isValidExt && !lowerName.startsWith('~$') && lowerName.includes(keyword)) {
+                            matchedFileHandle = entry;
+                            break;
+                        }
+                    }
+                }
+
+                if (!matchedFileHandle) {
+                    showBanner(`File dengan nama "${keyword}" (.xlsx/.xls/.csv) tidak ditemukan di folder "${dirHandle.name}".`, 'error');
+                    return;
+                }
+
+                const file = await matchedFileHandle.getFile();
+                const buffer = await file.arrayBuffer();
+                parseExcelBuffer(buffer, file.name, dirHandle.name);
+            } catch (err) {
+                console.error(err);
+                showBanner('Gagal membaca file dari folder: ' + err.message, 'error');
+            }
+        }
+
+        // Fungsi Membaca dari Daftar File Fallback
+        function readTargetFileFromFallbackList(fileList) {
+            const keyword = getTargetFileKeyword();
+            const files = Array.from(fileList);
+            if (files.length === 0) return;
+
+            const folderName = files[0].webkitRelativePath ? files[0].webkitRelativePath.split('/')[0] : 'Folder Lokal';
+            const targetFile = files.find(f => {
+                const lower = f.name.toLowerCase();
+                const isValidExt = lower.endsWith('.xlsx') || lower.endsWith('.xls') || lower.endsWith('.csv');
+                return isValidExt && !lower.startsWith('~$') && lower.includes(keyword);
+            });
+
+            if (!targetFile) {
+                showBanner(`File dengan nama "${keyword}" (.xlsx/.xls/.csv) tidak ditemukan di folder "${folderName}".`, 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                parseExcelBuffer(evt.target.result, targetFile.name, folderName);
+            };
+            reader.readAsArrayBuffer(targetFile);
+        }
+
+        // Event Pilih Folder Komputer
+        document.getElementById('selectFolderBtn').addEventListener('click', async (e) => {
+            const canUseNativePicker = ('showDirectoryPicker' in window) && (window.self === window.top);
+            if (canUseNativePicker) {
+                e.preventDefault();
+                try {
+                    const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
+                    selectedDirHandle = dirHandle;
+                    fallbackFolderFiles = [];
+                    document.getElementById('refreshFolderBtn').classList.remove('hidden');
+                    await readTargetFileFromDirectory(dirHandle);
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        document.getElementById('fallbackFolderInput').click();
+                    }
+                }
+            }
+        });
+
+        // Tombol Refresh Folder
+        document.getElementById('refreshFolderBtn').addEventListener('click', async () => {
+            if (selectedDirHandle) {
+                await readTargetFileFromDirectory(selectedDirHandle);
+            } else if (fallbackFolderFiles.length > 0) {
+                readTargetFileFromFallbackList(fallbackFolderFiles);
+            } else {
+                document.getElementById('fallbackFolderInput').click();
+            }
+        });
+
+        // Fallback Input Folder
+        document.getElementById('fallbackFolderInput').addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
+            selectedDirHandle = null;
+            fallbackFolderFiles = files;
+            document.getElementById('refreshFolderBtn').classList.remove('hidden');
+            readTargetFileFromFallbackList(files);
+        });
+
+        // Export Hasil ke Excel dengan Format Text pada KodeItem & BarcodeInter
+        document.getElementById('exportExcelBtn').addEventListener('click', () => {
+            if (filteredProducts.length === 0) {
+                showBanner('Tidak ada data untuk di-export.', 'error');
+                return;
+            }
+
+            const exportRows = filteredProducts.map(p => ({
+                'KodeItem': p.kodeItem,
+                'BarcodeInter': p.barcodeInter,
+                'NamaBarang': p.namaBarang,
+                'Brand': p.brand,
+                'Category': p.category,
+                'HargaJual': p.hargaJual,
+                'Status': p.nonAktif === 0 ? 'Aktif' : 'NonAktif',
+                'ExpiredDate': formatDateID(p.expiredDateObj),
+                'StatusExpired': p.expCategory,
+                'QtyDM': p.qtyDM,
+                'QtyPM': p.qtyPM,
+                'QtyOutlet': p.qtyOutlet,
+                'AvgSales_Month': p.averageSales,
+                'AvgSales_Hari': Number(p.avgSalesDay.toFixed(2)),
+                'DOI_PM_Hari': p.doiPmDays !== null ? p.doiPmDays : 0,
+                'KriteriaMoving': p.movingClass,
+                'MinStockPM': p.minStockPm,
+                'MaxStockPM': p.maxStockPm,
+                'SaranReOrder_PM_ke_DM': p.reorderQty
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(exportRows);
+
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            for (let R = range.s.r + 1; R <= range.e.r; ++R) {
+                const cellA = ws[XLSX.utils.encode_cell({ r: R, c: 0 })];
+                const cellB = ws[XLSX.utils.encode_cell({ r: R, c: 1 })];
+                if (cellA) { cellA.t = 's'; cellA.z = '@'; }
+                if (cellB) { cellB.t = 's'; cellB.z = '@'; }
+            }
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Monitoring_Stock');
+            XLSX.writeFile(wb, `Monitoring_Stock_Purchasing_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            showBanner('Berhasil mengunduh file Excel hasil monitoring dengan format Text pada KodeItem & BarcodeInter.', 'success');
+        });
+
+        // Event Listeners Filter, Pencarian, Parameter & Pagination
+        document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; applyFilters(); });
+        document.getElementById('categoryFilter').addEventListener('change', () => { currentPage = 1; applyFilters(); });
+        document.getElementById('resetFilterBtn').addEventListener('click', () => {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('categoryFilter').value = 'ALL';
+            currentPage = 1;
+            applyFilters();
+        });
+        document.getElementById('recalcBtn').addEventListener('click', () => {
+            if (rawProducts.length > 0) {
+                processInventoryData();
+                showBanner('Perhitungan Re-Order PM ke DM berhasil diperbarui sesuai Min/Max baru.', 'success');
+            }
+        });
+        refDateInput.addEventListener('change', () => {
+            if (rawProducts.length > 0) processInventoryData();
+        });
+        document.getElementById('prevPageBtn').addEventListener('click', () => {
+            if (currentPage > 1) { currentPage--; renderTable(); }
+        });
+        document.getElementById('nextPageBtn').addEventListener('click', () => {
+            const totalPages = Math.ceil(filteredProducts.length / rowsPerPage);
+            if (currentPage < totalPages) { currentPage++; renderTable(); }
+        });
+    </script>
+</body>
+</html>
