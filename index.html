@@ -5971,7 +5971,7 @@ function doPost(e) {
                                 <div class="flex flex-wrap items-center gap-2">
                                     <div class="relative">
                                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                        <input type="text" id="inv-pm-search-input" placeholder="Cari Kode, Barcode, Nama Barang..." class="pl-9 pr-4 py-2 text-sm bg-white border border-slate-300 rounded-xl w-64 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                        <input type="text" id="inv-pm-search-input" placeholder="Cari Kode Item, Nama Barang, Brand..." class="pl-9 pr-4 py-2 text-sm bg-white border border-slate-300 rounded-xl w-64 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                                     </div>
 
                                     <select id="inv-pm-category-filter" class="py-2 px-3 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none font-medium text-slate-700">
@@ -6012,37 +6012,64 @@ function doPost(e) {
                                 </div>
                             </div>
 
-                            <div class="overflow-x-auto max-h-[560px]">
+                            <div id="inv-pm-table-scroll" class="overflow-x-auto overflow-y-auto max-h-[264px]">
                                 <table class="w-full text-left border-collapse">
                                     <thead class="bg-slate-100 sticky top-0 z-10 text-[11px] font-bold uppercase text-slate-600 tracking-wider border-b border-slate-200">
                                         <tr>
-                                            <th class="py-3 px-3 w-10 text-center">
+                                            <th class="py-2 px-3 w-10 text-center">
                                                 <input type="checkbox" id="inv-pm-select-all-checkbox" title="Pilih semua item yang tampil pada filter ini" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
                                             </th>
-                                            <th class="py-3 px-3">KodeItem</th>
-                                            <th class="py-3 px-3">BarcodeInter</th>
-                                            <th class="py-3 px-3 min-w-[200px]">NamaBarang</th>
-                                            <th class="py-3 px-3">Brand / Cat</th>
-                                            <th class="py-3 px-3 text-right">HargaJual</th>
-                                            <th class="py-3 px-3 text-center">Status</th>
-                                            <th class="py-3 px-3">ExpiredDate</th>
-                                            <th class="py-3 px-3 text-right bg-indigo-50/50">QtyDM</th>
-                                            <th class="py-3 px-3 text-right bg-indigo-50/50">QtyPM</th>
-                                            <th class="py-3 px-3 text-right">QtyOutlet</th>
-                                            <th class="py-3 px-3 text-right">AvgSales (Month)</th>
-                                            <th class="py-3 px-3 text-right">AvgSales (Hari)</th>
-                                            <th class="py-3 px-3 text-right">DOI PM (Hari)</th>
-                                            <th class="py-3 px-3 text-center">Moving</th>
-                                            <th class="py-3 px-3 text-right bg-amber-50/60">Min PM</th>
-                                            <th class="py-3 px-3 text-right bg-amber-50/60">Max PM</th>
-                                            <th class="py-3 px-3 text-right bg-emerald-50/70 text-emerald-800">Re-Order (PM&rarr;DM)</th>
+                                            <th class="py-2 px-3 whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('pm','kodeItem')" class="inline-flex items-center gap-1 hover:text-indigo-700 uppercase">KodeItem <span data-inv-sort="pm:kodeItem" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-3 min-w-[200px] whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('pm','namaBarang')" class="inline-flex items-center gap-1 hover:text-indigo-700 uppercase">NamaBarang <span data-inv-sort="pm:namaBarang" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-3 whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('pm','brandCat')" class="inline-flex items-center gap-1 hover:text-indigo-700 uppercase">Brand / Cat <span data-inv-sort="pm:brandCat" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-3 text-center whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('pm','nonAktif')" class="inline-flex items-center gap-1 hover:text-indigo-700 uppercase">Status <span data-inv-sort="pm:nonAktif" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-3 whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('pm','expiredDate')" class="inline-flex items-center gap-1 hover:text-indigo-700 uppercase">ExpiredDate <span data-inv-sort="pm:expiredDate" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-3 text-right bg-indigo-50/50 whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('pm','qtyDM')" class="inline-flex items-center gap-1 hover:text-indigo-700 uppercase">QtyDM <span data-inv-sort="pm:qtyDM" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-3 text-right bg-indigo-50/50 whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('pm','qtyPM')" class="inline-flex items-center gap-1 hover:text-indigo-700 uppercase">QtyPM <span data-inv-sort="pm:qtyPM" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-3 text-right whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('pm','averageSales')" class="inline-flex items-center gap-1 hover:text-indigo-700 uppercase">AvgSales (Month) <span data-inv-sort="pm:averageSales" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-3 text-right whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('pm','avgSalesDay')" class="inline-flex items-center gap-1 hover:text-indigo-700 uppercase">AvgSales (Hari) <span data-inv-sort="pm:avgSalesDay" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-3 text-right whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('pm','doiPmDays')" class="inline-flex items-center gap-1 hover:text-indigo-700 uppercase">DOI PM (Hari) <span data-inv-sort="pm:doiPmDays" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-3 text-center whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('pm','movingClass')" class="inline-flex items-center gap-1 hover:text-indigo-700 uppercase">Moving <span data-inv-sort="pm:movingClass" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-3 text-right bg-amber-50/60 whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('pm','minStockPm')" class="inline-flex items-center gap-1 hover:text-indigo-700 uppercase">Min PM <span data-inv-sort="pm:minStockPm" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-3 text-right bg-amber-50/60 whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('pm','maxStockPm')" class="inline-flex items-center gap-1 hover:text-indigo-700 uppercase">Max PM <span data-inv-sort="pm:maxStockPm" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-3 text-right bg-emerald-50/70 text-emerald-800 whitespace-nowrap" title="Klik 2x pada angka Re-Order untuk mengedit"><button type="button" onclick="toggleInvTableSort('pm','reorderQty')" class="inline-flex items-center gap-1 hover:text-emerald-900 uppercase">Re-Order (PM&rarr;DM) <span data-inv-sort="pm:reorderQty" class="text-[10px] text-emerald-600">⇅</span></button></th>
+                                        </tr>
+                                        <tr class="bg-slate-50 border-t border-slate-200 normal-case font-normal">
+                                            <th class="py-1.5 px-2"></th>
+                                            <th class="py-1.5 px-2"><input type="text" data-inv-col-filter="pm:kodeItem" oninput="updateInvColFilter('pm','kodeItem',this.value)" placeholder="Filter..." class="w-full min-w-[76px] px-1.5 py-1 text-[11px] bg-white border border-slate-200 rounded focus:ring-1 focus:ring-indigo-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-2"><input type="text" data-inv-col-filter="pm:namaBarang" oninput="updateInvColFilter('pm','namaBarang',this.value)" placeholder="Filter nama..." class="w-full min-w-[140px] px-1.5 py-1 text-[11px] bg-white border border-slate-200 rounded focus:ring-1 focus:ring-indigo-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-2"><input type="text" data-inv-col-filter="pm:brandCat" oninput="updateInvColFilter('pm','brandCat',this.value)" placeholder="Filter..." class="w-full min-w-[80px] px-1.5 py-1 text-[11px] bg-white border border-slate-200 rounded focus:ring-1 focus:ring-indigo-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-2">
+                                                <select data-inv-col-filter="pm:status" onchange="updateInvColFilter('pm','status',this.value)" class="w-full px-1 py-1 text-[11px] bg-white border border-slate-200 rounded focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                                                    <option value="">Semua</option>
+                                                    <option value="AKTIF">Aktif</option>
+                                                    <option value="NONAKTIF">NonAktif</option>
+                                                </select>
+                                            </th>
+                                            <th class="py-1.5 px-2"><input type="text" data-inv-col-filter="pm:expired" oninput="updateInvColFilter('pm','expired',this.value)" placeholder="Tgl / <1 Bln..." class="w-full min-w-[82px] px-1.5 py-1 text-[11px] bg-white border border-slate-200 rounded focus:ring-1 focus:ring-indigo-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-2"><input type="text" data-inv-col-filter="pm:qtyDM" oninput="updateInvColFilter('pm','qtyDM',this.value)" placeholder="e.g. >0" class="w-full min-w-[58px] px-1.5 py-1 text-[11px] text-right bg-white border border-slate-200 rounded focus:ring-1 focus:ring-indigo-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-2"><input type="text" data-inv-col-filter="pm:qtyPM" oninput="updateInvColFilter('pm','qtyPM',this.value)" placeholder="e.g. =0" class="w-full min-w-[58px] px-1.5 py-1 text-[11px] text-right bg-white border border-slate-200 rounded focus:ring-1 focus:ring-indigo-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-2"><input type="text" data-inv-col-filter="pm:averageSales" oninput="updateInvColFilter('pm','averageSales',this.value)" placeholder="e.g. >0" class="w-full min-w-[58px] px-1.5 py-1 text-[11px] text-right bg-white border border-slate-200 rounded focus:ring-1 focus:ring-indigo-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-2"><input type="text" data-inv-col-filter="pm:avgSalesDay" oninput="updateInvColFilter('pm','avgSalesDay',this.value)" placeholder="e.g. >0" class="w-full min-w-[58px] px-1.5 py-1 text-[11px] text-right bg-white border border-slate-200 rounded focus:ring-1 focus:ring-indigo-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-2"><input type="text" data-inv-col-filter="pm:doiPmDays" oninput="updateInvColFilter('pm','doiPmDays',this.value)" placeholder="e.g. <30" class="w-full min-w-[58px] px-1.5 py-1 text-[11px] text-right bg-white border border-slate-200 rounded focus:ring-1 focus:ring-indigo-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-2">
+                                                <select data-inv-col-filter="pm:movingClass" onchange="updateInvColFilter('pm','movingClass',this.value)" class="w-full px-1 py-1 text-[11px] bg-white border border-slate-200 rounded focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                                                    <option value="">Semua</option>
+                                                    <option value="FAST">Fast</option>
+                                                    <option value="SLOW">Slow</option>
+                                                    <option value="NON_MOVING">Non Moving</option>
+                                                </select>
+                                            </th>
+                                            <th class="py-1.5 px-2"><input type="text" data-inv-col-filter="pm:minStockPm" oninput="updateInvColFilter('pm','minStockPm',this.value)" placeholder=">0" class="w-full min-w-[54px] px-1.5 py-1 text-[11px] text-right bg-white border border-slate-200 rounded focus:ring-1 focus:ring-indigo-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-2"><input type="text" data-inv-col-filter="pm:maxStockPm" oninput="updateInvColFilter('pm','maxStockPm',this.value)" placeholder=">0" class="w-full min-w-[54px] px-1.5 py-1 text-[11px] text-right bg-white border border-slate-200 rounded focus:ring-1 focus:ring-indigo-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-2"><input type="text" data-inv-col-filter="pm:reorderQty" oninput="updateInvColFilter('pm','reorderQty',this.value)" placeholder=">0" class="w-full min-w-[58px] px-1.5 py-1 text-[11px] text-right bg-white border border-slate-200 rounded focus:ring-1 focus:ring-emerald-500 focus:outline-none"></th>
                                         </tr>
                                     </thead>
                                     <tbody id="inv-pm-table-body" class="divide-y divide-slate-100 text-xs text-slate-700">
                                         <tr>
-                                            <td colspan="18" class="py-16 text-center text-slate-400">
+                                            <td colspan="15" class="py-12 text-center text-slate-400">
                                                 <div class="flex flex-col items-center justify-center gap-2">
-                                                    <i data-lucide="folder-search" class="w-10 h-10 text-slate-300"></i>
+                                                    <i data-lucide="folder-search" class="w-8 h-8 text-slate-300"></i>
                                                     <p class="text-sm font-medium text-slate-600">Pilih folder komputer yang berisi file "Kay report purchasing"</p>
                                                     <p class="text-xs">Klik tombol <b>"Pilih Folder Data"</b> di kanan atas untuk memuat data.</p>
                                                 </div>
@@ -6052,13 +6079,9 @@ function doPost(e) {
                                 </table>
                             </div>
 
-                            <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+                            <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
                                 <div id="inv-pm-pagination-info">Menampilkan 0 dari 0 SKU</div>
-                                <div class="flex items-center gap-2">
-                                    <button id="inv-pm-prev-btn" type="button" disabled class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium disabled:opacity-40 hover:bg-slate-50">Sebelumnya</button>
-                                    <span id="inv-pm-page-indicator" class="font-semibold px-2">Halaman 1</span>
-                                    <button id="inv-pm-next-btn" type="button" disabled class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium disabled:opacity-40 hover:bg-slate-50">Berikutnya</button>
-                                </div>
+                                <div class="text-[11px] text-slate-500">Tampilan maks. 5 item, scroll tabel untuk melihat lainnya • Klik header untuk sort • Klik 2x Re-Order untuk edit</div>
                             </div>
                         </div>
                     </div>
@@ -6135,6 +6158,9 @@ function doPost(e) {
                                         <option value="DOI_LE_30">DOI &le; 30 Hari</option>
                                         <option value="DOI_GT_30">DOI &gt; 30 Hari</option>
                                     </select>
+                                    <button id="inv-def-reset-filter-btn" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-2 rounded-lg hover:bg-slate-200/60 transition-colors">
+                                        Reset Filter
+                                    </button>
                                 </div>
                                 <button id="inv-def-export-btn" type="button" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition">
                                     <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
@@ -6142,21 +6168,29 @@ function doPost(e) {
                                 </button>
                             </div>
 
-                            <div class="overflow-x-auto max-h-[560px]">
+                            <div id="inv-def-table-scroll" class="overflow-x-auto overflow-y-auto max-h-[264px]">
                                 <table class="w-full text-left border-collapse">
                                     <thead class="bg-slate-100 sticky top-0 z-10 text-[11px] font-bold uppercase text-slate-600 tracking-wider border-b border-slate-200">
                                         <tr>
-                                            <th class="py-3 px-4">SKU</th>
-                                            <th class="py-3 px-4 min-w-[240px]">Nama Barang</th>
-                                            <th class="py-3 px-4 text-right bg-rose-50/60 text-rose-800">Qty Defect</th>
-                                            <th class="py-3 px-4 text-right">Avg Sales (Month)</th>
-                                            <th class="py-3 px-4 text-right bg-indigo-50/50 text-indigo-800">Avg Sales (Hari)</th>
-                                            <th class="py-3 px-4 text-right bg-amber-50/60 text-amber-800">DOI (Hari)</th>
+                                            <th class="py-2 px-4 whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('defect','sku')" class="inline-flex items-center gap-1 hover:text-rose-700 uppercase">SKU <span data-inv-sort="defect:sku" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-4 min-w-[240px] whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('defect','namaBarang')" class="inline-flex items-center gap-1 hover:text-rose-700 uppercase">Nama Barang <span data-inv-sort="defect:namaBarang" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-4 text-right bg-rose-50/60 text-rose-800 whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('defect','qty')" class="inline-flex items-center gap-1 hover:text-rose-900 uppercase">Qty Defect <span data-inv-sort="defect:qty" class="text-[10px] text-rose-500">⇅</span></button></th>
+                                            <th class="py-2 px-4 text-right whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('defect','avgSalesMonth')" class="inline-flex items-center gap-1 hover:text-rose-700 uppercase">Avg Sales (Month) <span data-inv-sort="defect:avgSalesMonth" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-4 text-right bg-indigo-50/50 text-indigo-800 whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('defect','avgSalesDay')" class="inline-flex items-center gap-1 hover:text-indigo-900 uppercase">Avg Sales (Hari) <span data-inv-sort="defect:avgSalesDay" class="text-[10px] text-indigo-500">⇅</span></button></th>
+                                            <th class="py-2 px-4 text-right bg-amber-50/60 text-amber-800 whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('defect','doiDays')" class="inline-flex items-center gap-1 hover:text-amber-900 uppercase">DOI (Hari) <span data-inv-sort="defect:doiDays" class="text-[10px] text-amber-600">⇅</span></button></th>
+                                        </tr>
+                                        <tr class="bg-slate-50 border-t border-slate-200 normal-case font-normal">
+                                            <th class="py-1.5 px-3"><input type="text" data-inv-col-filter="defect:sku" oninput="updateInvColFilter('defect','sku',this.value)" placeholder="Filter SKU..." class="w-full min-w-[90px] px-1.5 py-1 text-[11px] bg-white border border-slate-200 rounded focus:ring-1 focus:ring-rose-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-3"><input type="text" data-inv-col-filter="defect:namaBarang" oninput="updateInvColFilter('defect','namaBarang',this.value)" placeholder="Filter nama..." class="w-full min-w-[160px] px-1.5 py-1 text-[11px] bg-white border border-slate-200 rounded focus:ring-1 focus:ring-rose-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-3"><input type="text" data-inv-col-filter="defect:qty" oninput="updateInvColFilter('defect','qty',this.value)" placeholder="e.g. >0" class="w-full min-w-[68px] px-1.5 py-1 text-[11px] text-right bg-white border border-slate-200 rounded focus:ring-1 focus:ring-rose-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-3"><input type="text" data-inv-col-filter="defect:avgSalesMonth" oninput="updateInvColFilter('defect','avgSalesMonth',this.value)" placeholder="e.g. >0" class="w-full min-w-[68px] px-1.5 py-1 text-[11px] text-right bg-white border border-slate-200 rounded focus:ring-1 focus:ring-rose-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-3"><input type="text" data-inv-col-filter="defect:avgSalesDay" oninput="updateInvColFilter('defect','avgSalesDay',this.value)" placeholder="e.g. >0" class="w-full min-w-[68px] px-1.5 py-1 text-[11px] text-right bg-white border border-slate-200 rounded focus:ring-1 focus:ring-rose-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-3"><input type="text" data-inv-col-filter="defect:doiDays" oninput="updateInvColFilter('defect','doiDays',this.value)" placeholder="e.g. <=30" class="w-full min-w-[68px] px-1.5 py-1 text-[11px] text-right bg-white border border-slate-200 rounded focus:ring-1 focus:ring-rose-500 focus:outline-none"></th>
                                         </tr>
                                     </thead>
                                     <tbody id="inv-def-table-body" class="divide-y divide-slate-100 text-xs text-slate-700">
                                         <tr>
-                                            <td colspan="6" class="py-16 text-center text-slate-400">
+                                            <td colspan="6" class="py-12 text-center text-slate-400">
                                                 Pilih folder komputer yang berisi file <b>"RptIN_LprDaftarBarang Defect"</b> dan <b>"Kay report purchasing"</b>.
                                             </td>
                                         </tr>
@@ -6164,13 +6198,9 @@ function doPost(e) {
                                 </table>
                             </div>
 
-                            <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+                            <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
                                 <div id="inv-def-pagination-info">Menampilkan 0 dari 0 SKU</div>
-                                <div class="flex items-center gap-2">
-                                    <button id="inv-def-prev-btn" type="button" disabled class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium disabled:opacity-40 hover:bg-slate-50">Sebelumnya</button>
-                                    <span id="inv-def-page-indicator" class="font-semibold px-2">Halaman 1</span>
-                                    <button id="inv-def-next-btn" type="button" disabled class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium disabled:opacity-40 hover:bg-slate-50">Berikutnya</button>
-                                </div>
+                                <div class="text-[11px] text-slate-500">Tampilan maks. 5 item, scroll tabel untuk melihat lainnya • Klik header untuk sort</div>
                             </div>
                         </div>
                     </div>
@@ -6215,7 +6245,7 @@ function doPost(e) {
 
                             <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
                                 <div class="text-xs text-slate-500" id="inv-pkg-period-hint">
-                                    Pembagi rata-rata pemakaian bulanan dihitung dari total <b>Summary Qty / Jumlah Bulan Periode</b>.
+                                    Pembagi rata-rata pemakaian bulanan dihitung otomatis apabila periode data transaksi lebih dari 1 bulan.
                                 </div>
                                 <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
                                     <label for="inv-pkg-period-months" class="text-xs font-semibold text-slate-700">Periode Data Transaksi (Bulan):</label>
@@ -6260,6 +6290,9 @@ function doPost(e) {
                                         <option value="LOW_DOI">DOI &lt; 1 Bulan</option>
                                         <option value="OOS">Stock Kosong (= 0)</option>
                                     </select>
+                                    <button id="inv-pkg-reset-filter-btn" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-2 rounded-lg hover:bg-slate-200/60 transition-colors">
+                                        Reset Filter
+                                    </button>
                                 </div>
                                 <button id="inv-pkg-export-btn" type="button" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition">
                                     <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
@@ -6267,21 +6300,27 @@ function doPost(e) {
                                 </button>
                             </div>
 
-                            <div class="overflow-x-auto max-h-[560px]">
+                            <div id="inv-pkg-table-scroll" class="overflow-x-auto overflow-y-auto max-h-[264px]">
                                 <table class="w-full text-left border-collapse">
                                     <thead class="bg-slate-100 sticky top-0 z-10 text-[11px] font-bold uppercase text-slate-600 tracking-wider border-b border-slate-200">
                                         <tr>
-                                            <th class="py-3 px-4">SKU</th>
-                                            <th class="py-3 px-4 min-w-[240px]">Nama Barang</th>
-                                            <th class="py-3 px-4 text-right bg-teal-50/60 text-teal-800">Qty Stock</th>
-                                            <th class="py-3 px-4 text-right">Summary Qty</th>
-                                            <th class="py-3 px-4 text-right bg-indigo-50/50 text-indigo-800">Avg Pemakaian (Month)</th>
-                                            <th class="py-3 px-4 text-right bg-amber-50/60 text-amber-800">DOI (Month)</th>
+                                            <th class="py-2 px-4 whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('packaging','sku')" class="inline-flex items-center gap-1 hover:text-teal-700 uppercase">SKU <span data-inv-sort="packaging:sku" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-4 min-w-[240px] whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('packaging','namaBarang')" class="inline-flex items-center gap-1 hover:text-teal-700 uppercase">Nama Barang <span data-inv-sort="packaging:namaBarang" class="text-[10px] text-slate-400">⇅</span></button></th>
+                                            <th class="py-2 px-4 text-right bg-teal-50/60 text-teal-800 whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('packaging','qty')" class="inline-flex items-center gap-1 hover:text-teal-900 uppercase">Qty Stock <span data-inv-sort="packaging:qty" class="text-[10px] text-teal-600">⇅</span></button></th>
+                                            <th class="py-2 px-4 text-right bg-indigo-50/50 text-indigo-800 whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('packaging','avgUsageMonth')" class="inline-flex items-center gap-1 hover:text-indigo-900 uppercase">Avg Pemakaian (Month) <span data-inv-sort="packaging:avgUsageMonth" class="text-[10px] text-indigo-500">⇅</span></button></th>
+                                            <th class="py-2 px-4 text-right bg-amber-50/60 text-amber-800 whitespace-nowrap"><button type="button" onclick="toggleInvTableSort('packaging','doiMonth')" class="inline-flex items-center gap-1 hover:text-amber-900 uppercase">DOI (Month) <span data-inv-sort="packaging:doiMonth" class="text-[10px] text-amber-600">⇅</span></button></th>
+                                        </tr>
+                                        <tr class="bg-slate-50 border-t border-slate-200 normal-case font-normal">
+                                            <th class="py-1.5 px-3"><input type="text" data-inv-col-filter="packaging:sku" oninput="updateInvColFilter('packaging','sku',this.value)" placeholder="Filter SKU..." class="w-full min-w-[90px] px-1.5 py-1 text-[11px] bg-white border border-slate-200 rounded focus:ring-1 focus:ring-teal-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-3"><input type="text" data-inv-col-filter="packaging:namaBarang" oninput="updateInvColFilter('packaging','namaBarang',this.value)" placeholder="Filter nama..." class="w-full min-w-[160px] px-1.5 py-1 text-[11px] bg-white border border-slate-200 rounded focus:ring-1 focus:ring-teal-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-3"><input type="text" data-inv-col-filter="packaging:qty" oninput="updateInvColFilter('packaging','qty',this.value)" placeholder="e.g. >0" class="w-full min-w-[70px] px-1.5 py-1 text-[11px] text-right bg-white border border-slate-200 rounded focus:ring-1 focus:ring-teal-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-3"><input type="text" data-inv-col-filter="packaging:avgUsageMonth" oninput="updateInvColFilter('packaging','avgUsageMonth',this.value)" placeholder="e.g. >0" class="w-full min-w-[70px] px-1.5 py-1 text-[11px] text-right bg-white border border-slate-200 rounded focus:ring-1 focus:ring-teal-500 focus:outline-none"></th>
+                                            <th class="py-1.5 px-3"><input type="text" data-inv-col-filter="packaging:doiMonth" oninput="updateInvColFilter('packaging','doiMonth',this.value)" placeholder="e.g. <1" class="w-full min-w-[70px] px-1.5 py-1 text-[11px] text-right bg-white border border-slate-200 rounded focus:ring-1 focus:ring-teal-500 focus:outline-none"></th>
                                         </tr>
                                     </thead>
                                     <tbody id="inv-pkg-table-body" class="divide-y divide-slate-100 text-xs text-slate-700">
                                         <tr>
-                                            <td colspan="6" class="py-16 text-center text-slate-400">
+                                            <td colspan="5" class="py-12 text-center text-slate-400">
                                                 Pilih folder komputer yang berisi file <b>"RptIN_LprDaftarBarang Packaging"</b> dan <b>"RptIN_LprTransaksi"</b>.
                                             </td>
                                         </tr>
@@ -6289,13 +6328,9 @@ function doPost(e) {
                                 </table>
                             </div>
 
-                            <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+                            <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
                                 <div id="inv-pkg-pagination-info">Menampilkan 0 dari 0 SKU</div>
-                                <div class="flex items-center gap-2">
-                                    <button id="inv-pkg-prev-btn" type="button" disabled class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium disabled:opacity-40 hover:bg-slate-50">Sebelumnya</button>
-                                    <span id="inv-pkg-page-indicator" class="font-semibold px-2">Halaman 1</span>
-                                    <button id="inv-pkg-next-btn" type="button" disabled class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium disabled:opacity-40 hover:bg-slate-50">Berikutnya</button>
-                                </div>
+                                <div class="text-[11px] text-slate-500">Tampilan maks. 5 item, scroll tabel untuk melihat lainnya • Klik header untuk sort</div>
                             </div>
                         </div>
                     </div>
@@ -7625,10 +7660,10 @@ function doPost(e) {
                     </div>
                     <input type="text" inputmode="numeric" data-num-format="int" id="qc-proses-qty" min="1" required placeholder="0" oninput="handleQcProsesQtyChange()"
                         class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 tabular-nums">
-                    <p id="qc-over-qty-warning" class="hidden text-[11px] font-bold text-rose-600 mt-1.5 flex items-center gap-1">
-                        <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
-                        <span>Qty Proses melebihi Qty Order! Harus sama dengan Qty Order.</span>
-                    </p>
+                    <div id="qc-remainder-return-note" class="hidden mt-2 p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-[11px] text-sky-800 flex items-start gap-2">
+                        <i data-lucide="info" class="w-4 h-4 text-sky-600 shrink-0 mt-0.5"></i>
+                        <span>Sisa <strong id="qc-remainder-return-qty">0</strong> pcs yang tidak diproses akan dikembalikan otomatis ke daftar <strong>Create Jobtask</strong> (status Open).</span>
+                    </div>
                 </div>
 
                 <!-- c. Kondisi Barang (bagus / rusak) -->
@@ -7644,29 +7679,6 @@ function doPost(e) {
                             class="py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-semibold text-sm flex items-center justify-center gap-2 transition">
                             <i data-lucide="alert-triangle" class="w-4 h-4"></i>
                             <span>Rusak</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Panel Alokasi Sisa Qty (Muncul otomatis jika Qty Proses < Qty Order) -->
-                <div id="qc-remainder-allocation-box" class="hidden p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2.5">
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="font-bold text-amber-900">Alokasi Sisa Qty (<span id="qc-remainder-qty-val">0</span> pcs)</span>
-                        <span class="font-mono font-bold text-amber-800" id="qc-total-balance-label">Total = 0 / 0 pcs</span>
-                    </div>
-                    <p class="text-[11px] text-amber-800 leading-relaxed">
-                        Karena Qty Proses kurang dari Qty Order, sisa <strong id="qc-remainder-qty-text">0 pcs</strong> dialokasikan ke kondisi lainnya:
-                    </p>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <button type="button" id="qc-rem-cond-bagus-btn" onclick="setQcRemainderCondition('Bagus')"
-                            class="py-2 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
-                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-                            <span>Sisa Bagus</span>
-                        </button>
-                        <button type="button" id="qc-rem-cond-rusak-btn" onclick="setQcRemainderCondition('Rusak')"
-                            class="py-2 px-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-700 font-bold text-xs flex items-center justify-center gap-1.5 transition">
-                            <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
-                            <span>Sisa Rusak</span>
                         </button>
                     </div>
                 </div>
@@ -7687,6 +7699,64 @@ function doPost(e) {
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL KONFIRMASI TRANSFER PM-DM KE QC      -->
+    <!-- ========================================== -->
+    <div id="inv-transfer-qc-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
+                        <i data-lucide="send" class="w-4 h-4 text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold">Transfer Re-Order ke Proses Pemeriksaan QC</h3>
+                        <p class="text-[11px] text-indigo-100">Periksa antrean QC yang belum diproses dan sesuaikan angka Re-Order Point sebelum transfer</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeInvTransferQcModal()" class="p-1.5 text-white/80 hover:text-white hover:bg-white/15 rounded-lg transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <div id="inv-transfer-qc-alert" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 flex items-start gap-2.5 text-xs">
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                    <div>
+                        <p class="font-bold text-amber-900">Peringatan: Ada SKU yang sama masih berstatus Belum Diproses (Open) di Proses Pemeriksaan QC!</p>
+                        <p class="text-amber-800 mt-0.5">Periksa kolom <strong>Qty Belum Diproses di QC</strong> di bawah ini. Anda dapat mengubah angka <strong>Re-Order Point</strong> (isi 0 jika ingin melewati item tersebut) lalu klik Transfer.</p>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="max-h-72 overflow-y-auto overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-100 sticky top-0 text-[11px] font-bold uppercase text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-2.5 px-3">SKU</th>
+                                    <th class="py-2.5 px-3">Nama Barang</th>
+                                    <th class="py-2.5 px-3 text-right">Belum Diproses (QC)</th>
+                                    <th class="py-2.5 px-3 text-right w-36">Re-Order Point (Edit)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inv-transfer-qc-tbody" class="divide-y divide-slate-100 text-xs text-slate-700"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+                    <button type="button" onclick="closeInvTransferQcModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                        Batal
+                    </button>
+                    <button type="button" id="inv-transfer-qc-confirm-btn" onclick="confirmInvTransferQcModal()" class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Transfer ke Proses Pemeriksaan QC</span>
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -8562,7 +8632,6 @@ function doPost(e) {
         let qcJobtasks = [];
         let selectedQcProduct = null;
         let selectedQcCondition = 'Bagus';
-        let selectedQcRemainderCondition = 'Rusak';
         let currentQcActiveOrderQty = 0;
         let currentQcStep = 'create';
         let currentQcReportTab = 'create';
@@ -10953,18 +11022,20 @@ function doPost(e) {
             if (heroReady) heroReady.textContent = readyList.length;
             if (heroDone) heroDone.textContent = doneList.length;
 
+            const createList = qcJobtasks.filter(j => j.requestFrom !== 'Inventory PM-DM');
+
             const cCreate = document.getElementById('qc-badge-count-create');
             const cProses = document.getElementById('qc-badge-count-proses');
             const cTransfer = document.getElementById('qc-badge-count-transfer');
-            if (cCreate) cCreate.textContent = qcJobtasks.length;
+            if (cCreate) cCreate.textContent = createList.length;
             if (cProses) cProses.textContent = openList.length;
             if (cTransfer) cTransfer.textContent = transferList.length;
 
-            // 1. List di Sub-Menu Create Jobtask
+            // 1. List di Sub-Menu Create Jobtask (tidak termasuk transfer langsung dari Inventory PM-DM)
             const createBox = document.getElementById('qc-create-list-container');
             const createBadge = document.getElementById('qc-create-list-badge');
             const qCreate = (document.getElementById('qc-create-search')?.value || '').toLowerCase().trim();
-            const filteredCreate = qcJobtasks.filter(j =>
+            const filteredCreate = createList.filter(j =>
                 !qCreate || j.id.toLowerCase().includes(qCreate) || j.sku.toLowerCase().includes(qCreate) ||
                 j.name.toLowerCase().includes(qCreate) || (j.requestFrom || '').toLowerCase().includes(qCreate)
             );
@@ -11089,17 +11160,49 @@ function doPost(e) {
                                     ${isDone ? `<div class="text-xs font-mono font-bold text-emerald-700 tabular-nums">No. Transaksi: ${escapeHtmlText(j.transactionNo)} (${formatDateIndo(j.transferDate)} ${j.transferTime})</div>` : ''}
                                 </div>
 
-                                <div class="shrink-0 self-end sm:self-center">
+                                <div class="shrink-0 self-end sm:self-center flex items-center gap-2">
                                     ${isDone
                                         ? `<span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold whitespace-nowrap"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Done</span>`
                                         : `<span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold shadow-xs whitespace-nowrap"><span>Transfer</span><i data-lucide="arrow-right" class="w-4 h-4"></i></span>`
                                     }
+                                    <button type="button" onclick="revertQcTransferToProses('${j.id}', event)"
+                                        class="p-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-500 hover:text-rose-700 transition shadow-xs"
+                                        title="Hapus dari Transfer Jobtask & kembalikan ke Proses Jobtask">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
                                 </div>
                             </div>
                         `;
                     }).join('');
             }
             lucide.createIcons();
+        }
+
+        function revertQcTransferToProses(jobId, evt) {
+            if (evt && typeof evt.stopPropagation === 'function') {
+                evt.stopPropagation();
+            }
+            const idx = qcJobtasks.findIndex(j => j.id === jobId);
+            if (idx === -1) return;
+            const orig = qcJobtasks[idx];
+            const preserveInvNote = orig.requestFrom === 'Inventory PM-DM' && String(orig.notes || '').startsWith('Re-Order PM ke DM');
+            qcJobtasks[idx] = {
+                ...orig,
+                status: 'Open',
+                qcOfficer: '',
+                qtyProses: 0,
+                condition: '',
+                notes: preserveInvNote ? orig.notes : '',
+                prosesDate: '',
+                prosesTime: '',
+                achievementPct: 0,
+                transactionNo: '',
+                transferDate: '',
+                transferTime: ''
+            };
+            syncQcJobtasksToSheet(jobId);
+            renderQcJobtaskLists();
+            showToast(`Jobtask ${jobId} dihapus dari Transfer Jobtask dan dikembalikan ke Proses Jobtask.`, 'info');
         }
 
         // --- Pencarian Produk pada Form Create Jobtask ---
@@ -11280,64 +11383,28 @@ function doPost(e) {
         }
 
         function updateQcDamageBoxVisibility() {
-            const qtyInput = getNumericInputValue('qc-proses-qty', 0) || 0;
-            const hasRemainder = qtyInput > 0 && qtyInput < currentQcActiveOrderQty;
             const damageBox = document.getElementById('qc-damage-reason-box');
             if (!damageBox) return;
-
-            const needsDamageNotes = selectedQcCondition === 'Rusak' || (hasRemainder && selectedQcRemainderCondition === 'Rusak');
-            damageBox.classList.toggle('hidden', !needsDamageNotes);
-        }
-
-        function setQcRemainderCondition(cond) {
-            selectedQcRemainderCondition = cond;
-            const bagusBtn = document.getElementById('qc-rem-cond-bagus-btn');
-            const rusakBtn = document.getElementById('qc-rem-cond-rusak-btn');
-            if (bagusBtn && rusakBtn) {
-                if (cond === 'Bagus') {
-                    bagusBtn.className = 'py-2 px-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-700 font-bold text-xs flex items-center justify-center gap-1.5 transition';
-                    rusakBtn.className = 'py-2 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-xs flex items-center justify-center gap-1.5 transition';
-                } else {
-                    rusakBtn.className = 'py-2 px-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-700 font-bold text-xs flex items-center justify-center gap-1.5 transition';
-                    bagusBtn.className = 'py-2 px-3 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-xs flex items-center justify-center gap-1.5 transition';
-                }
-            }
-            updateQcDamageBoxVisibility();
+            damageBox.classList.toggle('hidden', selectedQcCondition !== 'Rusak');
         }
 
         function handleQcProsesQtyChange() {
             const qtyInputEl = document.getElementById('qc-proses-qty');
-            const overWarnEl = document.getElementById('qc-over-qty-warning');
-            const remBoxEl = document.getElementById('qc-remainder-allocation-box');
+            const remNoteEl = document.getElementById('qc-remainder-return-note');
+            const remQtyEl = document.getElementById('qc-remainder-return-qty');
             if (!qtyInputEl) return;
 
             const val = getNumericInputValue(qtyInputEl, 0) || 0;
-            const isOver = val > currentQcActiveOrderQty;
             const isLess = val > 0 && val < currentQcActiveOrderQty;
 
-            if (overWarnEl) {
-                overWarnEl.classList.toggle('hidden', !isOver);
-                if (isOver && document.activeElement === qtyInputEl) {
-                    showToast(`Qty Proses (${val}) melebihi Qty Order (${currentQcActiveOrderQty})!`, 'warning');
-                }
-            }
-
-            if (remBoxEl) {
-                if (isLess) {
-                    const sisa = currentQcActiveOrderQty - val;
-                    remBoxEl.classList.remove('hidden');
-                    document.getElementById('qc-remainder-qty-val').textContent = sisa;
-                    document.getElementById('qc-remainder-qty-text').textContent = `${sisa} pcs`;
-                    document.getElementById('qc-total-balance-label').textContent = `Total = ${val} + ${sisa} = ${currentQcActiveOrderQty} pcs`;
-                    // Otomatis sarankan kondisi lawan dari kondisi utama
-                    setQcRemainderCondition(selectedQcCondition === 'Bagus' ? 'Rusak' : 'Bagus');
-                } else {
-                    remBoxEl.classList.add('hidden');
+            if (remNoteEl) {
+                remNoteEl.classList.toggle('hidden', !isLess);
+                if (isLess && remQtyEl) {
+                    remQtyEl.textContent = (currentQcActiveOrderQty - val).toLocaleString('id-ID');
                 }
             }
 
             updateQcDamageBoxVisibility();
-            refreshLucideIcons(remBoxEl);
         }
 
         function setQcCondition(cond) {
@@ -11354,12 +11421,7 @@ function doPost(e) {
                 bagusBtn.className = 'py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-semibold text-sm flex items-center justify-center gap-2 transition';
             }
 
-            const qtyVal = getNumericInputValue('qc-proses-qty', 0) || 0;
-            if (qtyVal > 0 && qtyVal < currentQcActiveOrderQty) {
-                setQcRemainderCondition(cond === 'Bagus' ? 'Rusak' : 'Bagus');
-            } else {
-                updateQcDamageBoxVisibility();
-            }
+            updateQcDamageBoxVisibility();
         }
 
         document.getElementById('qc-proses-detail-form')?.addEventListener('submit', function(e) {
@@ -11382,51 +11444,84 @@ function doPost(e) {
             const idx = qcJobtasks.findIndex(j => j.id === jobId);
             if (idx === -1) return;
 
-            const qtyOrder = Number(qcJobtasks[idx].qtyOrder || 1);
+            const origJob = qcJobtasks[idx];
+            const qtyOrder = Number(origJob.qtyOrder || 1);
 
-            if (qtyInput > qtyOrder) {
-                showToast(`Qty Proses (${qtyInput}) tidak boleh melebihi Qty Order (${qtyOrder})!`, 'error');
-                document.getElementById('qc-proses-qty')?.focus();
-                return;
-            }
-
-            const sisaQty = qtyOrder - qtyInput;
-            const hasRemainder = sisaQty > 0;
-            const remCond = selectedQcRemainderCondition || (condition === 'Bagus' ? 'Rusak' : 'Bagus');
-            const needsDamageNotes = condition === 'Rusak' || (hasRemainder && remCond === 'Rusak');
-
-            if (needsDamageNotes && !notes) {
-                showToast('Isi notes kerusakan karena terdapat barang dengan kondisi Rusak.', 'warning');
+            if (condition === 'Rusak' && !notes) {
+                showToast('Isi notes kerusakan karena kondisi barang Rusak.', 'warning');
                 document.getElementById('qc-damage-reason')?.focus();
                 return;
             }
 
-            // Total Qty Proses selalu seimbang dengan Qty Order (termasuk alokasi sisa ke kondisi lainnya)
-            const totalQtyProses = qtyInput + sisaQty;
-            const achievementPct = Number(((totalQtyProses / qtyOrder) * 100).toFixed(1));
+            const sisaQty = qtyInput < qtyOrder ? (qtyOrder - qtyInput) : 0;
+            const achievementPct = qtyInput < qtyOrder
+                ? 100
+                : Number(((qtyInput / qtyOrder) * 100).toFixed(1));
 
-            let summaryNotes = notes;
-            if (hasRemainder) {
-                const splitInfo = `${condition}: ${qtyInput} pcs, Sisa ${remCond}: ${sisaQty} pcs`;
-                summaryNotes = notes ? `${splitInfo} | ${notes}` : splitInfo;
-            }
-
-            qcJobtasks[idx] = {
-                ...qcJobtasks[idx],
+            const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            const updatedJob = {
+                ...origJob,
+                qtyOrder: qtyInput < qtyOrder ? qtyInput : qtyOrder,
                 status: 'Ready Transfer',
                 qcOfficer,
-                qtyProses: totalQtyProses,
-                condition: hasRemainder && condition !== remCond ? `${condition} (${qtyInput}) / ${remCond} (${sisaQty})` : condition,
-                notes: summaryNotes,
+                qtyProses: qtyInput,
+                condition,
+                notes,
                 prosesDate: getTodayISO(),
-                prosesTime: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                prosesTime: nowTime,
                 achievementPct
             };
+            qcJobtasks[idx] = updatedJob;
+
+            if (sisaQty > 0) {
+                const existingIds = new Set(qcJobtasks.map(j => j.id));
+                const baseStamp = Date.now().toString().slice(-4);
+                let remId = `QC-JT-${baseStamp}S`;
+                let guard = 1;
+                while (existingIds.has(remId)) {
+                    remId = `QC-JT-${baseStamp}S${guard}`;
+                    guard++;
+                }
+
+                const remainderJob = {
+                    id: remId,
+                    createDate: origJob.createDate || getTodayISO(),
+                    createTime: origJob.createTime || nowTime,
+                    requestFrom: origJob.requestFrom || '',
+                    sku: origJob.sku,
+                    barcode: origJob.barcode || '-',
+                    name: origJob.name,
+                    brand: origJob.brand || '-',
+                    qtyOrder: sisaQty,
+                    status: 'Open',
+                    qcOfficer: '',
+                    qtyProses: 0,
+                    condition: '',
+                    notes: origJob.notes || '',
+                    packagingNo: '',
+                    prosesDate: '',
+                    prosesTime: '',
+                    achievementPct: 0,
+                    transactionNo: '',
+                    transferDate: '',
+                    transferTime: ''
+                };
+                qcJobtasks.unshift(remainderJob);
+                saveAppStateToLocal();
+                if (typeof sheetUpsertMany === 'function') {
+                    sheetUpsertMany('QC_Jobtasks', [updatedJob, remainderJob]);
+                }
+                closeQcProsesModal();
+                renderQcJobtaskLists();
+                const returnTargetLabel = origJob.requestFrom === 'Inventory PM-DM' ? 'Proses Pemeriksaan QC' : 'daftar Create Jobtask';
+                showToast(`Jobtask ${jobId} diproses (${qtyInput} pcs) & sisa ${sisaQty} pcs dikembalikan ke ${returnTargetLabel} (${remId})!`, 'success');
+                return;
+            }
 
             syncQcJobtasksToSheet(jobId);
             closeQcProsesModal();
             renderQcJobtaskLists();
-            showToast(`Jobtask ${jobId} selesai diproses (${totalQtyProses}/${qtyOrder} pcs) & dipindahkan ke Transfer Jobtask!`, 'success');
+            showToast(`Jobtask ${jobId} selesai diproses (${qtyInput}/${qtyOrder} pcs) & dipindahkan ke Transfer Jobtask!`, 'success');
         });
 
         // --- Modal & Logika Sub-Menu 3: TRANSFER JOBTASK ---
@@ -11554,6 +11649,7 @@ function doPost(e) {
             const q = (document.getElementById('qc-report-search')?.value || '').toLowerCase().trim();
 
             return qcJobtasks.filter(j => {
+                if (currentQcReportTab === 'create' && j.requestFrom === 'Inventory PM-DM') return false;
                 if (currentQcReportTab === 'proses' && j.status === 'Open') return false;
                 if (currentQcReportTab === 'transfer' && j.status === 'Open') return false;
 
@@ -12562,6 +12658,7 @@ function doPost(e) {
                 { id: 'project-modal', close: () => typeof closeProjectModal === 'function' && closeProjectModal() },
                 { id: 'qc-proses-modal', close: () => typeof closeQcProsesModal === 'function' && closeQcProsesModal() },
                 { id: 'qc-transfer-modal', close: () => typeof closeQcTransferModal === 'function' && closeQcTransferModal() },
+                { id: 'inv-transfer-qc-modal', close: () => typeof closeInvTransferQcModal === 'function' && closeInvTransferQcModal() },
                 { id: 'inventory-stock-modal', close: () => typeof closeInventoryStockModal === 'function' && closeInventoryStockModal() },
                 { id: 'kpi-staff-detail-modal', close: () => typeof closeKpiStaffDetailModal === 'function' && closeKpiStaffDetailModal() },
                 { id: 'user-modal', close: () => typeof closeUserModal === 'function' && closeUserModal() },
@@ -22981,13 +23078,16 @@ function doPost(e) {
             selectedDirHandle: null,
             fallbackFolderFiles: [],
             folderLabel: '',
+            pendingTransferItems: [],
             pm: {
                 rawProducts: [],
                 processedProducts: [],
                 filteredProducts: [],
                 selectedKeys: new Set(),
-                currentPage: 1,
-                rowsPerPage: 50,
+                manualReorderMap: new Map(),
+                sort: { key: null, dir: null },
+                colFilters: {},
+                displayLimit: 100,
                 avgSalesBySku: new Map(),
                 fileName: '',
                 metaText: ''
@@ -22996,8 +23096,9 @@ function doPost(e) {
                 rawItems: [],
                 rows: [],
                 filteredRows: [],
-                currentPage: 1,
-                rowsPerPage: 50,
+                sort: { key: null, dir: null },
+                colFilters: {},
+                displayLimit: 100,
                 fileName: '',
                 avgSourceName: ''
             },
@@ -23007,8 +23108,9 @@ function doPost(e) {
                 detectedMonths: null,
                 rows: [],
                 filteredRows: [],
-                currentPage: 1,
-                rowsPerPage: 50,
+                sort: { key: null, dir: null },
+                colFilters: {},
+                displayLimit: 100,
                 file1Name: '',
                 file2Name: ''
             }
@@ -23062,6 +23164,158 @@ function doPost(e) {
             return dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
         }
 
+        function invMatchesNumericFilter(val, rawExpr) {
+            const expr = String(rawExpr || '').trim().replace(/\s+/g, '');
+            if (!expr) return true;
+            if (expr === '-') return val === null || val === undefined || isNaN(Number(val));
+            if (val === null || val === undefined || isNaN(Number(val))) return false;
+            const num = Number(val);
+
+            const opMatch = expr.match(/^(>=|<=|!=|=|>|<)(-?\d+(?:[.,]\d+)?)$/);
+            if (opMatch) {
+                const target = parseFloat(opMatch[2].replace(',', '.'));
+                switch (opMatch[1]) {
+                    case '>=': return num >= target;
+                    case '<=': return num <= target;
+                    case '!=': return num !== target;
+                    case '=': return num === target;
+                    case '>': return num > target;
+                    case '<': return num < target;
+                }
+            }
+
+            const rangeMatch = expr.match(/^(-?\d+(?:[.,]\d+)?)-(-?\d+(?:[.,]\d+)?)$/);
+            if (rangeMatch) {
+                const minV = parseFloat(rangeMatch[1].replace(',', '.'));
+                const maxV = parseFloat(rangeMatch[2].replace(',', '.'));
+                return num >= Math.min(minV, maxV) && num <= Math.max(minV, maxV);
+            }
+
+            const rawFormatted = String(Math.round(num * 100) / 100);
+            const idFormatted = num.toLocaleString('id-ID');
+            return rawFormatted.includes(expr.replace(',', '.')) || idFormatted.toLowerCase().includes(expr.toLowerCase());
+        }
+
+        function invGetSortValue(tab, item, key) {
+            if (tab === 'pm') {
+                switch (key) {
+                    case 'kodeItem': return String(item.kodeItem || '').toLowerCase();
+                    case 'namaBarang': return String(item.namaBarang || '').toLowerCase();
+                    case 'brandCat': return `${item.brand || ''} ${item.category || ''}`.toLowerCase();
+                    case 'nonAktif': return Number(item.nonAktif || 0);
+                    case 'expiredDate': return item.expiredDateObj ? item.expiredDateObj.getTime() : Number.MAX_SAFE_INTEGER;
+                    case 'qtyDM': return Number(item.qtyDM || 0);
+                    case 'qtyPM': return Number(item.qtyPM || 0);
+                    case 'averageSales': return Number(item.averageSales || 0);
+                    case 'avgSalesDay': return Number(item.avgSalesDay || 0);
+                    case 'doiPmDays': return item.doiPmDays !== null && item.doiPmDays !== undefined ? Number(item.doiPmDays) : Number.MAX_SAFE_INTEGER;
+                    case 'movingClass': return String(item.movingClass || '');
+                    case 'minStockPm': return Number(item.minStockPm || 0);
+                    case 'maxStockPm': return Number(item.maxStockPm || 0);
+                    case 'reorderQty': return Number(item.reorderQty || 0);
+                    default: return '';
+                }
+            }
+            if (tab === 'defect') {
+                switch (key) {
+                    case 'sku': return String(item.sku || '').toLowerCase();
+                    case 'namaBarang': return String(item.namaBarang || '').toLowerCase();
+                    case 'qty': return Number(item.qty || 0);
+                    case 'avgSalesMonth': return Number(item.avgSalesMonth || 0);
+                    case 'avgSalesDay': return Number(item.avgSalesDay || 0);
+                    case 'doiDays': return item.doiDays !== null && item.doiDays !== undefined ? Number(item.doiDays) : Number.MAX_SAFE_INTEGER;
+                    default: return '';
+                }
+            }
+            if (tab === 'packaging') {
+                switch (key) {
+                    case 'sku': return String(item.sku || '').toLowerCase();
+                    case 'namaBarang': return String(item.namaBarang || '').toLowerCase();
+                    case 'qty': return Number(item.qty || 0);
+                    case 'avgUsageMonth': return Number(item.avgUsageMonth || 0);
+                    case 'doiMonth': return item.doiMonth !== null && item.doiMonth !== undefined ? Number(item.doiMonth) : Number.MAX_SAFE_INTEGER;
+                    default: return '';
+                }
+            }
+            return '';
+        }
+
+        function invSortList(list, tab) {
+            const sort = invMonState[tab]?.sort;
+            if (!sort || !sort.key || !sort.dir) return list;
+            const mult = sort.dir === 'asc' ? 1 : -1;
+            const key = sort.key;
+            return [...list].sort((a, b) => {
+                const va = invGetSortValue(tab, a, key);
+                const vb = invGetSortValue(tab, b, key);
+                if (typeof va === 'number' && typeof vb === 'number') {
+                    return (va - vb) * mult;
+                }
+                return String(va).localeCompare(String(vb), 'id', { numeric: true, sensitivity: 'base' }) * mult;
+            });
+        }
+
+        function updateInvSortIndicators(tab) {
+            const sort = invMonState[tab]?.sort || {};
+            document.querySelectorAll(`[data-inv-sort^="${tab}:"]`).forEach(el => {
+                const key = el.getAttribute('data-inv-sort').split(':')[1];
+                if (sort.key === key && sort.dir === 'asc') {
+                    el.textContent = '▲';
+                    el.className = 'text-[10px] text-indigo-700 font-bold';
+                } else if (sort.key === key && sort.dir === 'desc') {
+                    el.textContent = '▼';
+                    el.className = 'text-[10px] text-indigo-700 font-bold';
+                } else {
+                    el.textContent = '⇅';
+                    el.className = 'text-[10px] text-slate-400';
+                }
+            });
+        }
+
+        function toggleInvTableSort(tab, key) {
+            const st = invMonState[tab];
+            if (!st) return;
+            if (st.sort.key !== key) {
+                st.sort = { key, dir: 'asc' };
+            } else if (st.sort.dir === 'asc') {
+                st.sort = { key, dir: 'desc' };
+            } else {
+                st.sort = { key: null, dir: null };
+            }
+            st.displayLimit = 100;
+            updateInvSortIndicators(tab);
+            if (tab === 'pm') applyInvPmFilters();
+            else if (tab === 'defect') applyInvDefectFilters();
+            else if (tab === 'packaging') applyInvPackagingFilters();
+        }
+
+        function updateInvColFilter(tab, key, value) {
+            const st = invMonState[tab];
+            if (!st) return;
+            const cleanVal = String(value || '');
+            if (cleanVal.trim()) {
+                st.colFilters[key] = cleanVal;
+            } else {
+                delete st.colFilters[key];
+            }
+            st.displayLimit = 100;
+            if (tab === 'pm') applyInvPmFilters();
+            else if (tab === 'defect') applyInvDefectFilters();
+            else if (tab === 'packaging') applyInvPackagingFilters();
+        }
+
+        function resetInvTabColFilters(tab) {
+            const st = invMonState[tab];
+            if (!st) return;
+            st.colFilters = {};
+            st.sort = { key: null, dir: null };
+            st.displayLimit = 100;
+            document.querySelectorAll(`[data-inv-col-filter^="${tab}:"]`).forEach(el => {
+                el.value = '';
+            });
+            updateInvSortIndicators(tab);
+        }
+
         function showInvBanner(message, type = 'info') {
             const banner = document.getElementById('inv-pm-status-banner');
             const text = document.getElementById('inv-pm-status-text');
@@ -23091,7 +23345,7 @@ function doPost(e) {
             const metaMap = {
                 pm_dm: { title: 'Monitoring stock PM-DM', subtitle: 'Analisis Key Report Purchasing (DM & PM)' },
                 defect: { title: 'Monitoring stock Defect', subtitle: 'Stok Barang Defect, Avg Sales (Hari) & DOI (Hari)' },
-                packaging: { title: 'Monitoring Stock Packaging', subtitle: 'Stok Packaging, Summary Transaksi, Avg Pemakaian & DOI (Month)' },
+                packaging: { title: 'Monitoring Stock Packaging', subtitle: 'Stok Packaging, Avg Pemakaian & DOI (Month)' },
                 consumable: { title: 'Monitoring stock Consumable', subtitle: 'Monitoring Stock Consumable' }
             };
 
@@ -23259,7 +23513,8 @@ function doPost(e) {
                 invMonState.pm.rawProducts = parsedList;
                 invMonState.pm.avgSalesBySku = avgMap;
                 invMonState.pm.selectedKeys.clear();
-                invMonState.pm.currentPage = 1;
+                invMonState.pm.manualReorderMap.clear();
+                invMonState.pm.displayLimit = 100;
                 invMonState.pm.fileName = fileName;
                 invMonState.defect.avgSourceName = fileName;
 
@@ -23301,6 +23556,7 @@ function doPost(e) {
 
             const minMonths = parseFloat(document.getElementById('inv-pm-min-months')?.value) || 1;
             const maxMonths = parseFloat(document.getElementById('inv-pm-max-months')?.value) || 2;
+            const manualMap = invMonState.pm.manualReorderMap;
 
             let totalAllAvgSales = 0;
             const enriched = invMonState.pm.rawProducts.map(item => {
@@ -23333,6 +23589,11 @@ function doPost(e) {
                     const idealOrder = maxStockPm - item.qtyPM;
                     reorderQty = Math.min(idealOrder, item.qtyDM);
                     if (reorderQty > 0) needReorder = true;
+                }
+
+                if (manualMap.has(item._rowKey)) {
+                    reorderQty = Math.max(0, Math.round(Number(manualMap.get(item._rowKey)) || 0));
+                    needReorder = reorderQty > 0;
                 }
 
                 return {
@@ -23421,15 +23682,16 @@ function doPost(e) {
         function applyInvPmQuickFilter(filterCode) {
             const catEl = document.getElementById('inv-pm-category-filter');
             if (catEl) catEl.value = filterCode;
-            invMonState.pm.currentPage = 1;
+            invMonState.pm.displayLimit = 100;
             applyInvPmFilters();
         }
 
         function applyInvPmFilters() {
             const query = (document.getElementById('inv-pm-search-input')?.value || '').toLowerCase().trim();
             const cat = document.getElementById('inv-pm-category-filter')?.value || 'ALL';
+            const cf = invMonState.pm.colFilters || {};
 
-            invMonState.pm.filteredProducts = invMonState.pm.processedProducts.filter(p => {
+            const filtered = invMonState.pm.processedProducts.filter(p => {
                 let matchCat = true;
                 switch (cat) {
                     case 'AKTIF_NO_SALES': matchCat = p.isAktifNoSales; break;
@@ -23446,12 +23708,33 @@ function doPost(e) {
                 }
                 if (!matchCat) return false;
                 if (query) {
-                    const hay = `${p.kodeItem} ${p.barcodeInter} ${p.namaBarang} ${p.brand} ${p.category}`.toLowerCase();
-                    return hay.includes(query);
+                    const hay = `${p.kodeItem} ${p.namaBarang} ${p.brand} ${p.category}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
                 }
+
+                if (cf.kodeItem && !p.kodeItem.toLowerCase().includes(cf.kodeItem.toLowerCase().trim())) return false;
+                if (cf.namaBarang && !p.namaBarang.toLowerCase().includes(cf.namaBarang.toLowerCase().trim())) return false;
+                if (cf.brandCat && !`${p.brand || ''} ${p.category || ''}`.toLowerCase().includes(cf.brandCat.toLowerCase().trim())) return false;
+                if (cf.status === 'AKTIF' && p.nonAktif !== 0) return false;
+                if (cf.status === 'NONAKTIF' && p.nonAktif === 0) return false;
+                if (cf.expired) {
+                    const expLabel = `${invFormatDateID(p.expiredDateObj)} ${p.expCategory === 'EXP_1M' ? '<1 Bln' : p.expCategory === 'EXP_6M' ? '<6 Bln' : p.expCategory === 'EXP_12M' ? '<12 Bln' : ''}`.toLowerCase();
+                    if (!expLabel.includes(cf.expired.toLowerCase().trim())) return false;
+                }
+                if (cf.qtyDM && !invMatchesNumericFilter(p.qtyDM, cf.qtyDM)) return false;
+                if (cf.qtyPM && !invMatchesNumericFilter(p.qtyPM, cf.qtyPM)) return false;
+                if (cf.averageSales && !invMatchesNumericFilter(p.averageSales, cf.averageSales)) return false;
+                if (cf.avgSalesDay && !invMatchesNumericFilter(p.avgSalesDay, cf.avgSalesDay)) return false;
+                if (cf.doiPmDays && !invMatchesNumericFilter(p.doiPmDays, cf.doiPmDays)) return false;
+                if (cf.movingClass && p.movingClass !== cf.movingClass) return false;
+                if (cf.minStockPm && !invMatchesNumericFilter(p.minStockPm, cf.minStockPm)) return false;
+                if (cf.maxStockPm && !invMatchesNumericFilter(p.maxStockPm, cf.maxStockPm)) return false;
+                if (cf.reorderQty && !invMatchesNumericFilter(p.reorderQty, cf.reorderQty)) return false;
+
                 return true;
             });
 
+            invMonState.pm.filteredProducts = invSortList(filtered, 'pm');
             renderInvPmTable();
         }
 
@@ -23524,18 +23807,79 @@ function doPost(e) {
             renderInvPmTable();
         }
 
-        function transferCheckedInvPmToQc() {
-            const cat = document.getElementById('inv-pm-category-filter')?.value || 'ALL';
-            if (cat !== 'NEED_REORDER') return;
+        function startEditInvPmReorderQty(tdEl, rowKey) {
+            if (!tdEl || !rowKey) return;
+            if (tdEl.querySelector('input')) return;
+            const prod = invMonState.pm.processedProducts.find(p => p._rowKey === rowKey);
+            if (!prod) return;
 
-            const selectedKeys = invMonState.pm.selectedKeys;
-            let targets = invMonState.pm.filteredProducts.filter(p => p.needReorder && selectedKeys.has(p._rowKey));
-            if (targets.length === 0) {
-                targets = invMonState.pm.processedProducts.filter(p => p.needReorder && selectedKeys.has(p._rowKey));
-            }
-            if (targets.length === 0) {
-                showToast('Centang minimal 1 item Perlu Re-Order PM ke DM untuk ditransfer ke QC.', 'warning');
-                return;
+            const currentVal = Math.max(0, Math.round(Number(prod.reorderQty || 0)));
+            tdEl.innerHTML = `<input type="number" min="0" step="1" value="${currentVal}" class="w-20 px-2 py-0.5 text-xs font-bold text-right bg-white border-2 border-indigo-500 rounded-md focus:outline-none tabular-nums">`;
+            const input = tdEl.querySelector('input');
+            if (!input) return;
+
+            let finished = false;
+            const commit = (saveChanges) => {
+                if (finished) return;
+                finished = true;
+                if (saveChanges) {
+                    const nextVal = Math.max(0, Math.round(parseFloat(input.value) || 0));
+                    prod.reorderQty = nextVal;
+                    prod.needReorder = nextVal > 0;
+                    invMonState.pm.manualReorderMap.set(prod._rowKey, nextVal);
+                    if (!prod.needReorder) {
+                        invMonState.pm.selectedKeys.delete(prod._rowKey);
+                    }
+                    updateInvPmKPIs();
+                    applyInvPmFilters();
+                    if (typeof showToast === 'function') {
+                        showToast(`Re-Order ${prod.kodeItem} diubah menjadi ${nextVal.toLocaleString('id-ID')}.`, 'info');
+                    }
+                } else {
+                    renderInvPmTable();
+                }
+            };
+
+            input.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') {
+                    ev.preventDefault();
+                    commit(true);
+                } else if (ev.key === 'Escape') {
+                    ev.preventDefault();
+                    commit(false);
+                }
+            });
+            input.addEventListener('blur', () => commit(true));
+            input.focus();
+            input.select();
+        }
+
+        function buildInvPmPendingQcReview(targets) {
+            const openJobs = Array.isArray(qcJobtasks)
+                ? qcJobtasks.filter(j => j && j.status === 'Open')
+                : [];
+            return targets.map(p => {
+                const skuUpper = String(p.kodeItem || '').trim().toUpperCase();
+                const matchingPending = openJobs.filter(j => String(j.sku || '').trim().toUpperCase() === skuUpper);
+                const pendingQty = matchingPending.reduce((sum, j) => sum + Number(j.qtyOrder || 0), 0);
+                const pendingIds = matchingPending.map(j => j.id);
+                return {
+                    rowKey: p._rowKey,
+                    product: p,
+                    pendingQty,
+                    pendingIds,
+                    reorderQty: Math.max(0, Math.round(Number(p.reorderQty || 0)))
+                };
+            });
+        }
+
+        function executeInvPmTransferToQc(transferEntries) {
+            const validEntries = (transferEntries || []).filter(entry => Number(entry.reorderQty) > 0);
+            if (validEntries.length === 0) {
+                if (typeof showToast === 'function') {
+                    showToast('Transfer dibatalkan karena tidak ada item dengan Re-Order Point > 0.', 'info');
+                }
+                return 0;
             }
 
             const today = typeof getTodayISO === 'function' ? getTodayISO() : new Date().toISOString().slice(0, 10);
@@ -23544,7 +23888,13 @@ function doPost(e) {
             const existingIds = new Set(qcJobtasks.map(j => j.id));
             const createdJobs = [];
 
-            targets.forEach((p, idx) => {
+            validEntries.forEach((entry, idx) => {
+                const p = entry.product;
+                const finalQty = Math.max(1, Math.round(Number(entry.reorderQty || 1)));
+                p.reorderQty = finalQty;
+                p.needReorder = finalQty > 0;
+                invMonState.pm.manualReorderMap.set(p._rowKey, finalQty);
+
                 let candidateId = `QC-JT-${baseStamp}${String(idx + 1).padStart(2, '0')}`;
                 let guard = 1;
                 while (existingIds.has(candidateId)) {
@@ -23566,7 +23916,7 @@ function doPost(e) {
                     barcode: p.barcodeInter || masterMatch?.barcode || '-',
                     name: p.namaBarang || masterMatch?.name || p.kodeItem,
                     brand: p.brand || masterMatch?.brand || '-',
-                    qtyOrder: Math.max(1, Math.round(p.reorderQty || 1)),
+                    qtyOrder: finalQty,
                     status: 'Open',
                     qcOfficer: '',
                     qtyProses: 0,
@@ -23592,11 +23942,96 @@ function doPost(e) {
             if (typeof sheetUpsertMany === 'function') sheetUpsertMany('QC_Jobtasks', createdJobs);
             if (typeof renderQcJobtaskLists === 'function') renderQcJobtaskLists();
 
-            renderInvPmTable();
-            showInvBanner(`${createdJobs.length} item Re-Order PM ke DM berhasil ditransfer ke menu QC Jobtask!`, 'success');
+            updateInvPmKPIs();
+            applyInvPmFilters();
+            showInvBanner(`${createdJobs.length} item Re-Order PM ke DM berhasil ditransfer ke Proses Pemeriksaan QC!`, 'success');
             if (typeof showToast === 'function') {
-                showToast(`${createdJobs.length} item berhasil ditransfer ke QC Jobtask!`, 'success');
+                showToast(`${createdJobs.length} item berhasil ditransfer ke Proses Pemeriksaan QC!`, 'success');
             }
+            return createdJobs.length;
+        }
+
+        function openInvTransferQcModal(reviewItems) {
+            invMonState.pendingTransferItems = reviewItems || [];
+            const hasPending = reviewItems.some(item => item.pendingQty > 0);
+            const alertBox = document.getElementById('inv-transfer-qc-alert');
+            const tbody = document.getElementById('inv-transfer-qc-tbody');
+            const modal = document.getElementById('inv-transfer-qc-modal');
+            if (!tbody || !modal) return;
+
+            if (alertBox) {
+                alertBox.classList.toggle('hidden', !hasPending);
+            }
+
+            tbody.innerHTML = reviewItems.map((item, idx) => {
+                const p = item.product;
+                const pendingBadge = item.pendingQty > 0
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold" title="ID: ${escapeHtmlText(item.pendingIds.join(', '))}">${item.pendingQty.toLocaleString('id-ID')} pcs (${escapeHtmlText(item.pendingIds.join(', '))})</span>`
+                    : `<span class="text-slate-400">0 pcs (Baru)</span>`;
+                return `
+                    <tr class="${item.pendingQty > 0 ? 'bg-amber-50/40' : ''}">
+                        <td class="py-2.5 px-3 font-mono font-semibold text-indigo-700 whitespace-nowrap">${escapeHtmlText(p.kodeItem)}</td>
+                        <td class="py-2.5 px-3 font-medium text-slate-900">${escapeHtmlText(p.namaBarang)}</td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap">${pendingBadge}</td>
+                        <td class="py-2.5 px-3 text-right">
+                            <input type="number" min="0" step="1" data-transfer-idx="${idx}" value="${item.reorderQty}"
+                                class="inv-transfer-qty-input w-24 px-2.5 py-1 text-xs font-bold text-right bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none tabular-nums">
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            refreshLucideIcons(modal);
+        }
+
+        function closeInvTransferQcModal() {
+            const modal = document.getElementById('inv-transfer-qc-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            invMonState.pendingTransferItems = [];
+        }
+
+        function confirmInvTransferQcModal() {
+            const items = invMonState.pendingTransferItems || [];
+            document.querySelectorAll('.inv-transfer-qty-input').forEach(inp => {
+                const idx = parseInt(inp.getAttribute('data-transfer-idx'), 10);
+                if (!isNaN(idx) && items[idx]) {
+                    items[idx].reorderQty = Math.max(0, Math.round(parseFloat(inp.value) || 0));
+                }
+            });
+            const snapshot = [...items];
+            closeInvTransferQcModal();
+            executeInvPmTransferToQc(snapshot);
+        }
+
+        function transferCheckedInvPmToQc() {
+            const cat = document.getElementById('inv-pm-category-filter')?.value || 'ALL';
+            if (cat !== 'NEED_REORDER') return;
+
+            const selectedKeys = invMonState.pm.selectedKeys;
+            let targets = invMonState.pm.filteredProducts.filter(p => p.needReorder && selectedKeys.has(p._rowKey));
+            if (targets.length === 0) {
+                targets = invMonState.pm.processedProducts.filter(p => p.needReorder && selectedKeys.has(p._rowKey));
+            }
+            if (targets.length === 0) {
+                showToast('Centang minimal 1 item Perlu Re-Order PM ke DM untuk ditransfer ke QC.', 'warning');
+                return;
+            }
+
+            const reviewItems = buildInvPmPendingQcReview(targets);
+            const pendingCount = reviewItems.filter(item => item.pendingQty > 0).length;
+            if (pendingCount > 0) {
+                if (typeof showToast === 'function') {
+                    showToast(`Notifikasi: ${pendingCount} SKU masih belum diproses di Proses Pemeriksaan QC!`, 'warning');
+                }
+                openInvTransferQcModal(reviewItems);
+                return;
+            }
+
+            executeInvPmTransferToQc(reviewItems);
         }
 
         function renderInvPmTable() {
@@ -23605,34 +24040,24 @@ function doPost(e) {
 
             const filtered = invMonState.pm.filteredProducts;
             const totalItems = filtered.length;
-            const rowsPerPage = invMonState.pm.rowsPerPage;
-            const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
-
-            if (invMonState.pm.currentPage > totalPages) invMonState.pm.currentPage = totalPages;
-            const startIdx = (invMonState.pm.currentPage - 1) * rowsPerPage;
-            const endIdx = Math.min(startIdx + rowsPerPage, totalItems);
-            const pageItems = filtered.slice(startIdx, endIdx);
+            const limit = Math.max(100, invMonState.pm.displayLimit || 100);
+            const visibleItems = filtered.slice(0, limit);
 
             const pgInfo = document.getElementById('inv-pm-pagination-info');
-            const pgInd = document.getElementById('inv-pm-page-indicator');
-            const prevBtn = document.getElementById('inv-pm-prev-btn');
-            const nextBtn = document.getElementById('inv-pm-next-btn');
-
             if (pgInfo) {
                 pgInfo.textContent = totalItems === 0
                     ? 'Menampilkan 0 dari 0 SKU'
-                    : `Menampilkan ${startIdx + 1} - ${endIdx} dari ${totalItems.toLocaleString('id-ID')} SKU`;
+                    : visibleItems.length < totalItems
+                        ? `Menampilkan ${visibleItems.length.toLocaleString('id-ID')} dari ${totalItems.toLocaleString('id-ID')} SKU (scroll ke bawah untuk memuat lainnya)`
+                        : `Total ${totalItems.toLocaleString('id-ID')} SKU`;
             }
-            if (pgInd) pgInd.textContent = `Halaman ${invMonState.pm.currentPage} / ${totalPages}`;
-            if (prevBtn) prevBtn.disabled = invMonState.pm.currentPage <= 1;
-            if (nextBtn) nextBtn.disabled = invMonState.pm.currentPage >= totalPages;
 
             if (invMonState.pm.rawProducts.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="18" class="py-16 text-center text-slate-400">
+                        <td colspan="15" class="py-12 text-center text-slate-400">
                             <div class="flex flex-col items-center justify-center gap-2">
-                                <i data-lucide="folder-search" class="w-10 h-10 text-slate-300"></i>
+                                <i data-lucide="folder-search" class="w-8 h-8 text-slate-300"></i>
                                 <p class="text-sm font-medium text-slate-600">Pilih folder komputer yang berisi file "Kay report purchasing"</p>
                                 <p class="text-xs">Klik tombol <b>"Pilih Folder Data"</b> di kanan atas untuk memuat data.</p>
                             </div>
@@ -23644,10 +24069,10 @@ function doPost(e) {
                 return;
             }
 
-            if (pageItems.length === 0) {
+            if (visibleItems.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="18" class="py-12 text-center text-slate-400">
+                        <td colspan="15" class="py-10 text-center text-slate-400">
                             Tidak ada data SKU yang sesuai dengan kriteria filter saat ini.
                         </td>
                     </tr>
@@ -23657,7 +24082,7 @@ function doPost(e) {
             }
 
             const selectedKeys = invMonState.pm.selectedKeys;
-            tbody.innerHTML = pageItems.map(p => {
+            tbody.innerHTML = visibleItems.map(p => {
                 const isChecked = selectedKeys.has(p._rowKey);
                 const statusBadge = p.nonAktif === 0
                     ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700">Aktif</span>'
@@ -23690,26 +24115,23 @@ function doPost(e) {
 
                 return `
                     <tr class="hover:bg-slate-50 transition-colors ${isChecked ? 'bg-indigo-50/40' : ''}">
-                        <td class="py-2.5 px-3 text-center">
+                        <td class="py-2 px-3 text-center">
                             <input type="checkbox" class="inv-pm-row-checkbox w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" data-row-key="${escapeHtmlText(p._rowKey)}" ${isChecked ? 'checked' : ''}>
                         </td>
-                        <td class="py-2.5 px-3 font-mono font-semibold text-indigo-700 whitespace-nowrap">${escapeHtmlText(p.kodeItem)}</td>
-                        <td class="py-2.5 px-3 font-mono text-slate-600 whitespace-nowrap">${escapeHtmlText(p.barcodeInter)}</td>
-                        <td class="py-2.5 px-3 font-medium text-slate-900">${escapeHtmlText(p.namaBarang)}</td>
-                        <td class="py-2.5 px-3 text-slate-500 text-[11px]">${escapeHtmlText(p.brand || '-')} / ${escapeHtmlText(p.category || '-')}</td>
-                        <td class="py-2.5 px-3 text-right whitespace-nowrap">Rp ${p.hargaJual.toLocaleString('id-ID')}</td>
-                        <td class="py-2.5 px-3 text-center">${statusBadge}</td>
-                        <td class="py-2.5 px-3 whitespace-nowrap">${expBadge}</td>
-                        <td class="py-2.5 px-3 text-right ${dmClass}">${p.qtyDM.toLocaleString('id-ID')}</td>
-                        <td class="py-2.5 px-3 text-right ${pmClass}">${p.qtyPM.toLocaleString('id-ID')}</td>
-                        <td class="py-2.5 px-3 text-right text-slate-600">${p.qtyOutlet.toLocaleString('id-ID')}</td>
-                        <td class="py-2.5 px-3 text-right font-semibold text-slate-900">${p.averageSales.toLocaleString('id-ID')}</td>
-                        <td class="py-2.5 px-3 text-right text-slate-700">${avgSalesDayText}</td>
-                        <td class="py-2.5 px-3 text-right font-medium text-slate-700 whitespace-nowrap">${doiPmText}</td>
-                        <td class="py-2.5 px-3 text-center whitespace-nowrap">${movingBadge}</td>
-                        <td class="py-2.5 px-3 text-right text-slate-600 bg-amber-50/30">${p.minStockPm.toLocaleString('id-ID')}</td>
-                        <td class="py-2.5 px-3 text-right text-slate-600 bg-amber-50/30">${p.maxStockPm.toLocaleString('id-ID')}</td>
-                        <td class="py-2.5 px-3 text-right bg-emerald-50/40">${reorderCell}</td>
+                        <td class="py-2 px-3 font-mono font-semibold text-indigo-700 whitespace-nowrap">${escapeHtmlText(p.kodeItem)}</td>
+                        <td class="py-2 px-3 font-medium text-slate-900 max-w-[240px] truncate" title="${escapeHtmlText(p.namaBarang)}">${escapeHtmlText(p.namaBarang)}</td>
+                        <td class="py-2 px-3 text-slate-500 text-[11px] max-w-[160px] truncate" title="${escapeHtmlText(p.brand || '-')} / ${escapeHtmlText(p.category || '-')}">${escapeHtmlText(p.brand || '-')} / ${escapeHtmlText(p.category || '-')}</td>
+                        <td class="py-2 px-3 text-center whitespace-nowrap">${statusBadge}</td>
+                        <td class="py-2 px-3 whitespace-nowrap">${expBadge}</td>
+                        <td class="py-2 px-3 text-right ${dmClass}">${p.qtyDM.toLocaleString('id-ID')}</td>
+                        <td class="py-2 px-3 text-right ${pmClass}">${p.qtyPM.toLocaleString('id-ID')}</td>
+                        <td class="py-2 px-3 text-right font-semibold text-slate-900">${p.averageSales.toLocaleString('id-ID')}</td>
+                        <td class="py-2 px-3 text-right text-slate-700">${avgSalesDayText}</td>
+                        <td class="py-2 px-3 text-right font-medium text-slate-700 whitespace-nowrap">${doiPmText}</td>
+                        <td class="py-2 px-3 text-center whitespace-nowrap">${movingBadge}</td>
+                        <td class="py-2 px-3 text-right text-slate-600 bg-amber-50/30">${p.minStockPm.toLocaleString('id-ID')}</td>
+                        <td class="py-2 px-3 text-right text-slate-600 bg-amber-50/30">${p.maxStockPm.toLocaleString('id-ID')}</td>
+                        <td class="inv-pm-reorder-cell py-2 px-3 text-right bg-emerald-50/40 cursor-pointer select-none whitespace-nowrap" data-row-key="${escapeHtmlText(p._rowKey)}" title="Klik 2x untuk mengedit angka Re-Order">${reorderCell}</td>
                     </tr>
                 `;
             }).join('');
@@ -23720,6 +24142,12 @@ function doPost(e) {
                     toggleInvPmRowSelection(key, this.checked);
                     const tr = this.closest('tr');
                     if (tr) tr.classList.toggle('bg-indigo-50/40', this.checked);
+                });
+            });
+
+            tbody.querySelectorAll('.inv-pm-reorder-cell').forEach(td => {
+                td.addEventListener('dblclick', function() {
+                    startEditInvPmReorderQty(this, this.getAttribute('data-row-key'));
                 });
             });
 
@@ -23872,7 +24300,7 @@ function doPost(e) {
             }
             invMonState.defect.rawItems = items;
             invMonState.defect.fileName = fileName;
-            invMonState.defect.currentPage = 1;
+            invMonState.defect.displayLimit = 100;
 
             const f1Status = document.getElementById('inv-def-file1-status');
             if (f1Status) {
@@ -23919,17 +24347,25 @@ function doPost(e) {
         function applyInvDefectFilters() {
             const q = (document.getElementById('inv-def-search-input')?.value || '').toLowerCase().trim();
             const flt = document.getElementById('inv-def-filter')?.value || 'ALL';
+            const cf = invMonState.defect.colFilters || {};
 
-            invMonState.defect.filteredRows = invMonState.defect.rows.filter(r => {
+            const filtered = invMonState.defect.rows.filter(r => {
                 if (flt === 'HAS_SALES' && !(r.avgSalesMonth > 0)) return false;
                 if (flt === 'NO_SALES' && r.avgSalesMonth > 0) return false;
                 if (flt === 'DOI_LE_30' && !(r.doiDays !== null && r.doiDays <= 30)) return false;
                 if (flt === 'DOI_GT_30' && !(r.doiDays !== null && r.doiDays > 30)) return false;
-                if (q) {
-                    return `${r.sku} ${r.namaBarang}`.toLowerCase().includes(q);
-                }
+                if (q && !`${r.sku} ${r.namaBarang}`.toLowerCase().includes(q)) return false;
+
+                if (cf.sku && !r.sku.toLowerCase().includes(cf.sku.toLowerCase().trim())) return false;
+                if (cf.namaBarang && !r.namaBarang.toLowerCase().includes(cf.namaBarang.toLowerCase().trim())) return false;
+                if (cf.qty && !invMatchesNumericFilter(r.qty, cf.qty)) return false;
+                if (cf.avgSalesMonth && !invMatchesNumericFilter(r.avgSalesMonth, cf.avgSalesMonth)) return false;
+                if (cf.avgSalesDay && !invMatchesNumericFilter(r.avgSalesDay, cf.avgSalesDay)) return false;
+                if (cf.doiDays && !invMatchesNumericFilter(r.doiDays, cf.doiDays)) return false;
+
                 return true;
             });
+            invMonState.defect.filteredRows = invSortList(filtered, 'defect');
             renderInvDefectTable();
         }
 
@@ -23939,34 +24375,28 @@ function doPost(e) {
 
             const filtered = invMonState.defect.filteredRows;
             const totalItems = filtered.length;
-            const rpp = invMonState.defect.rowsPerPage;
-            const totalPages = Math.max(1, Math.ceil(totalItems / rpp));
-            if (invMonState.defect.currentPage > totalPages) invMonState.defect.currentPage = totalPages;
-
-            const startIdx = (invMonState.defect.currentPage - 1) * rpp;
-            const endIdx = Math.min(startIdx + rpp, totalItems);
-            const pageItems = filtered.slice(startIdx, endIdx);
+            const limit = Math.max(100, invMonState.defect.displayLimit || 100);
+            const visibleItems = filtered.slice(0, limit);
 
             const pgInfo = document.getElementById('inv-def-pagination-info');
-            const pgInd = document.getElementById('inv-def-page-indicator');
-            const prevBtn = document.getElementById('inv-def-prev-btn');
-            const nextBtn = document.getElementById('inv-def-next-btn');
-
-            if (pgInfo) pgInfo.textContent = totalItems === 0 ? 'Menampilkan 0 dari 0 SKU' : `Menampilkan ${startIdx + 1} - ${endIdx} dari ${totalItems.toLocaleString('id-ID')} SKU`;
-            if (pgInd) pgInd.textContent = `Halaman ${invMonState.defect.currentPage} / ${totalPages}`;
-            if (prevBtn) prevBtn.disabled = invMonState.defect.currentPage <= 1;
-            if (nextBtn) nextBtn.disabled = invMonState.defect.currentPage >= totalPages;
+            if (pgInfo) {
+                pgInfo.textContent = totalItems === 0
+                    ? 'Menampilkan 0 dari 0 SKU'
+                    : visibleItems.length < totalItems
+                        ? `Menampilkan ${visibleItems.length.toLocaleString('id-ID')} dari ${totalItems.toLocaleString('id-ID')} SKU (scroll ke bawah untuk memuat lainnya)`
+                        : `Total ${totalItems.toLocaleString('id-ID')} SKU`;
+            }
 
             if (invMonState.defect.rawItems.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-16 text-center text-slate-400">Pilih folder komputer yang berisi file <b>"RptIN_LprDaftarBarang Defect"</b> dan <b>"Kay report purchasing"</b>.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-12 text-center text-slate-400">Pilih folder komputer yang berisi file <b>"RptIN_LprDaftarBarang Defect"</b> dan <b>"Kay report purchasing"</b>.</td></tr>`;
                 return;
             }
-            if (pageItems.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-12 text-center text-slate-400">Tidak ada SKU Defect yang sesuai dengan filter.</td></tr>`;
+            if (visibleItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">Tidak ada SKU Defect yang sesuai dengan filter.</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = pageItems.map(r => {
+            tbody.innerHTML = visibleItems.map(r => {
                 const avgDayStr = r.avgSalesDay > 0
                     ? r.avgSalesDay.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 })
                     : '0';
@@ -23981,12 +24411,12 @@ function doPost(e) {
 
                 return `
                     <tr class="hover:bg-slate-50 transition-colors">
-                        <td class="py-2.5 px-4 font-mono font-semibold text-rose-700 whitespace-nowrap">${escapeHtmlText(r.sku)}</td>
-                        <td class="py-2.5 px-4 font-medium text-slate-900">${escapeHtmlText(r.namaBarang)}</td>
-                        <td class="py-2.5 px-4 text-right font-bold text-rose-700 bg-rose-50/30">${r.qty.toLocaleString('id-ID')}</td>
-                        <td class="py-2.5 px-4 text-right font-semibold text-slate-800">${r.avgSalesMonth.toLocaleString('id-ID', { maximumFractionDigits: 2 })}</td>
-                        <td class="py-2.5 px-4 text-right font-semibold text-indigo-700 bg-indigo-50/30">${avgDayStr}</td>
-                        <td class="py-2.5 px-4 text-right bg-amber-50/30 whitespace-nowrap ${doiCls}">${doiStr}</td>
+                        <td class="py-2 px-4 font-mono font-semibold text-rose-700 whitespace-nowrap">${escapeHtmlText(r.sku)}</td>
+                        <td class="py-2 px-4 font-medium text-slate-900 max-w-[260px] truncate" title="${escapeHtmlText(r.namaBarang)}">${escapeHtmlText(r.namaBarang)}</td>
+                        <td class="py-2 px-4 text-right font-bold text-rose-700 bg-rose-50/30">${r.qty.toLocaleString('id-ID')}</td>
+                        <td class="py-2 px-4 text-right font-semibold text-slate-800">${r.avgSalesMonth.toLocaleString('id-ID', { maximumFractionDigits: 2 })}</td>
+                        <td class="py-2 px-4 text-right font-semibold text-indigo-700 bg-indigo-50/30">${avgDayStr}</td>
+                        <td class="py-2 px-4 text-right bg-amber-50/30 whitespace-nowrap ${doiCls}">${doiStr}</td>
                     </tr>
                 `;
             }).join('');
@@ -24025,18 +24455,61 @@ function doPost(e) {
         // ==========================================
         // TAB 3: MONITORING STOCK PACKAGING
         // ==========================================
+        function invParseNamedDate(str) {
+            if (!str) return null;
+            const monthLookup = {
+                jan: 0, januari: 0, january: 0,
+                feb: 1, februari: 1, february: 1,
+                mar: 2, maret: 2, march: 2,
+                apr: 3, april: 3,
+                mei: 4, may: 4,
+                jun: 5, juni: 5, june: 5,
+                jul: 6, juli: 6, july: 6,
+                agu: 7, agt: 7, agustus: 7, aug: 7, august: 7,
+                sep: 8, sept: 8, september: 8,
+                okt: 9, oktober: 9, oct: 9, october: 9,
+                nov: 10, november: 10,
+                des: 11, desember: 11, dec: 11, december: 11
+            };
+            const text = String(str).trim().toLowerCase();
+            const dmyName = text.match(/^(\d{1,2})?\s*([a-z]{3,10})\s+(\d{4})$/);
+            if (dmyName && monthLookup[dmyName[2]] !== undefined) {
+                const day = dmyName[1] ? parseInt(dmyName[1], 10) : 1;
+                return new Date(parseInt(dmyName[3], 10), monthLookup[dmyName[2]], day);
+            }
+            return invParseExcelDate(str);
+        }
+
+        function invCalcCalendarMonthSpan(d1, d2) {
+            if (!d1 || !d2 || d2 < d1) return 1;
+            const diffDays = Math.max(1, Math.round((d2.getTime() - d1.getTime()) / 86400000) + 1);
+            if (diffDays <= 31) return 1;
+            const calSpan = (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth()) + 1;
+            const approx = Math.round((diffDays / 30.4375) * 10) / 10;
+            if (calSpan >= 2 && Math.abs(approx - calSpan) <= 0.4) return calSpan;
+            const rounded = Math.round(approx);
+            return rounded >= 1 && Math.abs(approx - rounded) <= 0.25 ? rounded : Math.max(1, approx);
+        }
+
         function parseTransaksiSummaryRows(rows) {
             let detectedMonths = null;
-            for (let i = 0; i < Math.min(12, rows.length); i++) {
+            for (let i = 0; i < Math.min(15, rows.length); i++) {
                 const line = (rows[i] || []).filter(Boolean).join(' ');
-                const dateMatches = line.match(/\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}-\d{2}-\d{2})\b/g);
-                if (dateMatches && dateMatches.length >= 2) {
-                    const d1 = invParseExcelDate(dateMatches[0]);
-                    const d2 = invParseExcelDate(dateMatches[1]);
+                const numericMatches = line.match(/\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}-\d{2}-\d{2})\b/g);
+                if (numericMatches && numericMatches.length >= 2) {
+                    const d1 = invParseExcelDate(numericMatches[0]);
+                    const d2 = invParseExcelDate(numericMatches[numericMatches.length - 1]);
                     if (d1 && d2 && d2 >= d1) {
-                        const diffDays = Math.max(1, Math.round((d2.getTime() - d1.getTime()) / 86400000) + 1);
-                        const approxMonths = Math.max(1, Math.round((diffDays / 30) * 10) / 10);
-                        if (approxMonths >= 1) detectedMonths = Math.round(approxMonths) >= 1 && Math.abs(approxMonths - Math.round(approxMonths)) <= 0.25 ? Math.round(approxMonths) : approxMonths;
+                        detectedMonths = invCalcCalendarMonthSpan(d1, d2);
+                        break;
+                    }
+                }
+                const namedMatches = line.match(/\b(?:\d{1,2}\s+)?(?:jan(?:uari|uary)?|feb(?:ruari|ruary)?|mar(?:et|ch)?|apr(?:il)?|mei|may|jun(?:i|e)?|jul(?:i|y)?|ag(?:u|t|ustus)|aug(?:ust)?|sep(?:t|tember)?|okt(?:ober)?|oct(?:ober)?|nov(?:ember)?|des(?:ember)?|dec(?:ember)?)\s+\d{4}\b/gi);
+                if (namedMatches && namedMatches.length >= 2) {
+                    const d1 = invParseNamedDate(namedMatches[0]);
+                    const d2 = invParseNamedDate(namedMatches[namedMatches.length - 1]);
+                    if (d1 && d2 && d2 >= d1) {
+                        detectedMonths = invCalcCalendarMonthSpan(d1, d2);
                         break;
                     }
                 }
@@ -24047,13 +24520,16 @@ function doPost(e) {
             let idxName = -1;
             let idxQty = -1;
             let idxJenis = -1;
+            let idxDate = -1;
             let isExplicitOutCol = false;
+            let monthColCount = 0;
 
             const skuHeaders = ['sku', 'kodeitem', 'kodebarang', 'kode', 'itemcode', 'plu', 'kodeproduk', 'kodesku'];
             const nameHeaders = ['namabarang', 'namaitem', 'namaproduk', 'nama', 'itemname', 'description'];
             const priorityQtyHeaders = ['summaryqty', 'totalqty', 'qtykeluar', 'keluar', 'pemakaian', 'usage', 'qtyout', 'out'];
             const fallbackQtyHeaders = ['qty', 'jumlah', 'quantity', 'total'];
             const jenisHeaders = ['jenis', 'tipe', 'type', 'transaksi', 'jenistransaksi', 'keterangan', 'status'];
+            const dateHeaders = ['tanggal', 'tgl', 'date', 'tgltransaksi', 'tanggaltransaksi', 'periode', 'bulan', 'month', 'waktu'];
 
             for (let i = 0; i < Math.min(30, rows.length); i++) {
                 const row = rows[i];
@@ -24080,6 +24556,8 @@ function doPost(e) {
                     isExplicitOutCol = explicitOut;
                     idxName = normCols.findIndex(c => nameHeaders.includes(c));
                     idxJenis = normCols.findIndex(c => jenisHeaders.includes(c));
+                    idxDate = normCols.findIndex(c => dateHeaders.includes(c) || c.includes('tanggal') || c.includes('tgl'));
+                    monthColCount = normCols.filter(c => /^(jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct|nov|des|dec)/.test(c)).length;
                     break;
                 }
             }
@@ -24090,6 +24568,20 @@ function doPost(e) {
             let currentGroupSku = '';
             let groupDetailSum = 0;
             let groupHasExplicitSummary = false;
+            let minRowDate = null;
+            let maxRowDate = null;
+            const distinctYearMonths = new Set();
+
+            const recordRowDate = (rawVal) => {
+                if (rawVal === undefined || rawVal === null || rawVal === '') return;
+                const dt = invParseNamedDate(rawVal);
+                if (dt && !isNaN(dt.getTime())) {
+                    const ym = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+                    distinctYearMonths.add(ym);
+                    if (!minRowDate || dt < minRowDate) minRowDate = dt;
+                    if (!maxRowDate || dt > maxRowDate) maxRowDate = dt;
+                }
+            };
 
             const flushGroupIfNeeded = () => {
                 if (currentGroupSku && !groupHasExplicitSummary && groupDetailSum > 0) {
@@ -24111,6 +24603,8 @@ function doPost(e) {
                     flushGroupIfNeeded();
                     continue;
                 }
+
+                if (idxDate >= 0) recordRowDate(row[idxDate]);
 
                 const rawSku = invCleanCodeText(row[idxSku]);
                 const rawSkuLower = rawSku.toLowerCase();
@@ -24151,6 +24645,17 @@ function doPost(e) {
             }
             flushGroupIfNeeded();
 
+            if (!detectedMonths || detectedMonths <= 1) {
+                if (distinctYearMonths.size > 1 && minRowDate && maxRowDate) {
+                    const rowMonthSpan = (maxRowDate.getFullYear() - minRowDate.getFullYear()) * 12 + (maxRowDate.getMonth() - minRowDate.getMonth()) + 1;
+                    detectedMonths = Math.max(distinctYearMonths.size, rowMonthSpan);
+                } else if (monthColCount > 1) {
+                    detectedMonths = monthColCount;
+                } else {
+                    detectedMonths = 1;
+                }
+            }
+
             return { summaryMap, detectedMonths };
         }
 
@@ -24163,7 +24668,7 @@ function doPost(e) {
             }
             invMonState.packaging.rawItems = items;
             invMonState.packaging.file1Name = fileName;
-            invMonState.packaging.currentPage = 1;
+            invMonState.packaging.displayLimit = 100;
 
             const f1Status = document.getElementById('inv-pkg-file1-status');
             if (f1Status) {
@@ -24183,22 +24688,25 @@ function doPost(e) {
                 showInvBanner(`Header SKU / Qty transaksi tidak ditemukan pada file "${fileName}".`, 'error');
                 return false;
             }
+            const detected = parsed.detectedMonths && parsed.detectedMonths > 0 ? parsed.detectedMonths : 1;
             invMonState.packaging.trxMap = parsed.summaryMap;
-            invMonState.packaging.detectedMonths = parsed.detectedMonths;
+            invMonState.packaging.detectedMonths = detected;
             invMonState.packaging.file2Name = fileName;
 
             const periodInput = document.getElementById('inv-pkg-period-months');
             const periodHint = document.getElementById('inv-pkg-period-hint');
-            if (parsed.detectedMonths && periodInput) {
-                periodInput.value = parsed.detectedMonths;
-                if (periodHint) {
-                    periodHint.innerHTML = `Periode terdeteksi dari laporan: <b>${parsed.detectedMonths} bulan</b>. Avg Pemakaian = <b>Summary Qty / Periode</b>.`;
-                }
+            if (periodInput) {
+                periodInput.value = detected;
+            }
+            if (periodHint) {
+                periodHint.innerHTML = detected > 1
+                    ? `Otomatis terdeteksi periode <b>${detected} bulan</b> (&gt; 1 bulan). Avg Pemakaian (Month) = <b>Total Pemakaian / ${detected} bulan</b>.`
+                    : `Periode data terdeteksi <b>1 bulan</b>. Jika laporan transaksi &gt; 1 bulan, rata-rata perbulan dihitung otomatis.`;
             }
 
             const f2Status = document.getElementById('inv-pkg-file2-status');
             if (f2Status) {
-                f2Status.textContent = `Terbaca: ${fileName} (${parsed.summaryMap.size.toLocaleString('id-ID')} SKU)`;
+                f2Status.textContent = `Terbaca: ${fileName} (${parsed.summaryMap.size.toLocaleString('id-ID')} SKU • ${detected} bln)`;
                 f2Status.className = 'text-[11px] font-bold text-emerald-600';
             }
 
@@ -24243,17 +24751,24 @@ function doPost(e) {
         function applyInvPackagingFilters() {
             const q = (document.getElementById('inv-pkg-search-input')?.value || '').toLowerCase().trim();
             const flt = document.getElementById('inv-pkg-filter')?.value || 'ALL';
+            const cf = invMonState.packaging.colFilters || {};
 
-            invMonState.packaging.filteredRows = invMonState.packaging.rows.filter(r => {
+            const filtered = invMonState.packaging.rows.filter(r => {
                 if (flt === 'HAS_USAGE' && !(r.summaryQty > 0)) return false;
                 if (flt === 'NO_USAGE' && r.summaryQty > 0) return false;
                 if (flt === 'LOW_DOI' && !(r.doiMonth !== null && r.doiMonth < 1)) return false;
                 if (flt === 'OOS' && r.qty > 0) return false;
-                if (q) {
-                    return `${r.sku} ${r.namaBarang}`.toLowerCase().includes(q);
-                }
+                if (q && !`${r.sku} ${r.namaBarang}`.toLowerCase().includes(q)) return false;
+
+                if (cf.sku && !r.sku.toLowerCase().includes(cf.sku.toLowerCase().trim())) return false;
+                if (cf.namaBarang && !r.namaBarang.toLowerCase().includes(cf.namaBarang.toLowerCase().trim())) return false;
+                if (cf.qty && !invMatchesNumericFilter(r.qty, cf.qty)) return false;
+                if (cf.avgUsageMonth && !invMatchesNumericFilter(r.avgUsageMonth, cf.avgUsageMonth)) return false;
+                if (cf.doiMonth && !invMatchesNumericFilter(r.doiMonth, cf.doiMonth)) return false;
+
                 return true;
             });
+            invMonState.packaging.filteredRows = invSortList(filtered, 'packaging');
             renderInvPackagingTable();
         }
 
@@ -24263,34 +24778,28 @@ function doPost(e) {
 
             const filtered = invMonState.packaging.filteredRows;
             const totalItems = filtered.length;
-            const rpp = invMonState.packaging.rowsPerPage;
-            const totalPages = Math.max(1, Math.ceil(totalItems / rpp));
-            if (invMonState.packaging.currentPage > totalPages) invMonState.packaging.currentPage = totalPages;
-
-            const startIdx = (invMonState.packaging.currentPage - 1) * rpp;
-            const endIdx = Math.min(startIdx + rpp, totalItems);
-            const pageItems = filtered.slice(startIdx, endIdx);
+            const limit = Math.max(100, invMonState.packaging.displayLimit || 100);
+            const visibleItems = filtered.slice(0, limit);
 
             const pgInfo = document.getElementById('inv-pkg-pagination-info');
-            const pgInd = document.getElementById('inv-pkg-page-indicator');
-            const prevBtn = document.getElementById('inv-pkg-prev-btn');
-            const nextBtn = document.getElementById('inv-pkg-next-btn');
-
-            if (pgInfo) pgInfo.textContent = totalItems === 0 ? 'Menampilkan 0 dari 0 SKU' : `Menampilkan ${startIdx + 1} - ${endIdx} dari ${totalItems.toLocaleString('id-ID')} SKU`;
-            if (pgInd) pgInd.textContent = `Halaman ${invMonState.packaging.currentPage} / ${totalPages}`;
-            if (prevBtn) prevBtn.disabled = invMonState.packaging.currentPage <= 1;
-            if (nextBtn) nextBtn.disabled = invMonState.packaging.currentPage >= totalPages;
+            if (pgInfo) {
+                pgInfo.textContent = totalItems === 0
+                    ? 'Menampilkan 0 dari 0 SKU'
+                    : visibleItems.length < totalItems
+                        ? `Menampilkan ${visibleItems.length.toLocaleString('id-ID')} dari ${totalItems.toLocaleString('id-ID')} SKU (scroll ke bawah untuk memuat lainnya)`
+                        : `Total ${totalItems.toLocaleString('id-ID')} SKU`;
+            }
 
             if (invMonState.packaging.rawItems.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-16 text-center text-slate-400">Pilih folder komputer yang berisi file <b>"RptIN_LprDaftarBarang Packaging"</b> dan <b>"RptIN_LprTransaksi"</b>.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="py-12 text-center text-slate-400">Pilih folder komputer yang berisi file <b>"RptIN_LprDaftarBarang Packaging"</b> dan <b>"RptIN_LprTransaksi"</b>.</td></tr>`;
                 return;
             }
-            if (pageItems.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-12 text-center text-slate-400">Tidak ada SKU Packaging yang sesuai dengan filter.</td></tr>`;
+            if (visibleItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">Tidak ada SKU Packaging yang sesuai dengan filter.</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = pageItems.map(r => {
+            tbody.innerHTML = visibleItems.map(r => {
                 const avgMonthStr = r.avgUsageMonth > 0
                     ? r.avgUsageMonth.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 })
                     : '0';
@@ -24305,12 +24814,11 @@ function doPost(e) {
 
                 return `
                     <tr class="hover:bg-slate-50 transition-colors">
-                        <td class="py-2.5 px-4 font-mono font-semibold text-teal-700 whitespace-nowrap">${escapeHtmlText(r.sku)}</td>
-                        <td class="py-2.5 px-4 font-medium text-slate-900">${escapeHtmlText(r.namaBarang)}</td>
-                        <td class="py-2.5 px-4 text-right font-bold text-teal-700 bg-teal-50/30">${r.qty.toLocaleString('id-ID')}</td>
-                        <td class="py-2.5 px-4 text-right font-semibold text-slate-800">${r.summaryQty.toLocaleString('id-ID')}</td>
-                        <td class="py-2.5 px-4 text-right font-semibold text-indigo-700 bg-indigo-50/30">${avgMonthStr}</td>
-                        <td class="py-2.5 px-4 text-right bg-amber-50/30 whitespace-nowrap ${doiCls}">${doiMonthStr}</td>
+                        <td class="py-2 px-4 font-mono font-semibold text-teal-700 whitespace-nowrap">${escapeHtmlText(r.sku)}</td>
+                        <td class="py-2 px-4 font-medium text-slate-900 max-w-[260px] truncate" title="${escapeHtmlText(r.namaBarang)}">${escapeHtmlText(r.namaBarang)}</td>
+                        <td class="py-2 px-4 text-right font-bold text-teal-700 bg-teal-50/30">${r.qty.toLocaleString('id-ID')}</td>
+                        <td class="py-2 px-4 text-right font-semibold text-indigo-700 bg-indigo-50/30">${avgMonthStr}</td>
+                        <td class="py-2 px-4 text-right bg-amber-50/30 whitespace-nowrap ${doiCls}">${doiMonthStr}</td>
                     </tr>
                 `;
             }).join('');
@@ -24330,7 +24838,6 @@ function doPost(e) {
                 'SKU': r.sku,
                 'NamaBarang': r.namaBarang,
                 'QtyStock': r.qty,
-                'SummaryQty_Transaksi': r.summaryQty,
                 'AvgPemakaian_Month': Number(r.avgUsageMonth.toFixed(2)),
                 'DOI_Month': r.doiMonth !== null ? Number(r.doiMonth.toFixed(2)) : 0
             }));
@@ -24366,7 +24873,6 @@ function doPost(e) {
                 const k = String(kw || '').trim().toLowerCase();
                 return k ? entries.find(e => e.name.toLowerCase().includes(k)) : null;
             };
-            const buffers = [];
             const loadEntry = async (entry) => entry ? { name: entry.name, buffer: await (await entry.getFile()).arrayBuffer() } : null;
 
             const kwKay = document.getElementById('inv-pm-target-file-input')?.value || 'Kay report purchasing';
@@ -24469,6 +24975,19 @@ function doPost(e) {
             }
         }
 
+        function attachInvInfiniteScroll(scrollId, tabKey, listKey, renderFn) {
+            const el = document.getElementById(scrollId);
+            if (!el) return;
+            el.addEventListener('scroll', () => {
+                const st = invMonState[tabKey];
+                const total = (st[listKey] || []).length;
+                if (st.displayLimit < total && el.scrollTop + el.clientHeight >= el.scrollHeight - 40) {
+                    st.displayLimit += 100;
+                    renderFn();
+                }
+            });
+        }
+
         function bindInventoryMonitorEventsOnce() {
             if (invMonState.initialized) return;
             invMonState.initialized = true;
@@ -24549,11 +25068,11 @@ function doPost(e) {
 
             // Tab 1 controls
             document.getElementById('inv-pm-search-input')?.addEventListener('input', () => {
-                invMonState.pm.currentPage = 1;
+                invMonState.pm.displayLimit = 100;
                 applyInvPmFilters();
             });
             document.getElementById('inv-pm-category-filter')?.addEventListener('change', () => {
-                invMonState.pm.currentPage = 1;
+                invMonState.pm.displayLimit = 100;
                 applyInvPmFilters();
             });
             document.getElementById('inv-pm-reset-filter-btn')?.addEventListener('click', () => {
@@ -24561,7 +25080,7 @@ function doPost(e) {
                 const c = document.getElementById('inv-pm-category-filter');
                 if (s) s.value = '';
                 if (c) c.value = 'ALL';
-                invMonState.pm.currentPage = 1;
+                resetInvTabColFilters('pm');
                 applyInvPmFilters();
             });
             document.getElementById('inv-pm-recalc-btn')?.addEventListener('click', () => {
@@ -24579,39 +25098,41 @@ function doPost(e) {
             document.getElementById('inv-pm-clear-selection-btn')?.addEventListener('click', clearInvPmSelection);
             document.getElementById('inv-pm-transfer-qc-btn')?.addEventListener('click', transferCheckedInvPmToQc);
             document.getElementById('inv-pm-export-excel-btn')?.addEventListener('click', exportInvPmToExcel);
-            document.getElementById('inv-pm-prev-btn')?.addEventListener('click', () => {
-                if (invMonState.pm.currentPage > 1) { invMonState.pm.currentPage--; renderInvPmTable(); }
-            });
-            document.getElementById('inv-pm-next-btn')?.addEventListener('click', () => {
-                const totalPages = Math.ceil(invMonState.pm.filteredProducts.length / invMonState.pm.rowsPerPage);
-                if (invMonState.pm.currentPage < totalPages) { invMonState.pm.currentPage++; renderInvPmTable(); }
-            });
 
             // Tab 2 Defect controls
             document.getElementById('inv-def-search-input')?.addEventListener('input', () => {
-                invMonState.defect.currentPage = 1;
+                invMonState.defect.displayLimit = 100;
                 applyInvDefectFilters();
             });
             document.getElementById('inv-def-filter')?.addEventListener('change', () => {
-                invMonState.defect.currentPage = 1;
+                invMonState.defect.displayLimit = 100;
+                applyInvDefectFilters();
+            });
+            document.getElementById('inv-def-reset-filter-btn')?.addEventListener('click', () => {
+                const s = document.getElementById('inv-def-search-input');
+                const c = document.getElementById('inv-def-filter');
+                if (s) s.value = '';
+                if (c) c.value = 'ALL';
+                resetInvTabColFilters('defect');
                 applyInvDefectFilters();
             });
             document.getElementById('inv-def-export-btn')?.addEventListener('click', exportInvDefectToExcel);
-            document.getElementById('inv-def-prev-btn')?.addEventListener('click', () => {
-                if (invMonState.defect.currentPage > 1) { invMonState.defect.currentPage--; renderInvDefectTable(); }
-            });
-            document.getElementById('inv-def-next-btn')?.addEventListener('click', () => {
-                const totalPages = Math.ceil(invMonState.defect.filteredRows.length / invMonState.defect.rowsPerPage);
-                if (invMonState.defect.currentPage < totalPages) { invMonState.defect.currentPage++; renderInvDefectTable(); }
-            });
 
             // Tab 3 Packaging controls
             document.getElementById('inv-pkg-search-input')?.addEventListener('input', () => {
-                invMonState.packaging.currentPage = 1;
+                invMonState.packaging.displayLimit = 100;
                 applyInvPackagingFilters();
             });
             document.getElementById('inv-pkg-filter')?.addEventListener('change', () => {
-                invMonState.packaging.currentPage = 1;
+                invMonState.packaging.displayLimit = 100;
+                applyInvPackagingFilters();
+            });
+            document.getElementById('inv-pkg-reset-filter-btn')?.addEventListener('click', () => {
+                const s = document.getElementById('inv-pkg-search-input');
+                const c = document.getElementById('inv-pkg-filter');
+                if (s) s.value = '';
+                if (c) c.value = 'ALL';
+                resetInvTabColFilters('packaging');
                 applyInvPackagingFilters();
             });
             document.getElementById('inv-pkg-recalc-btn')?.addEventListener('click', () => {
@@ -24619,13 +25140,11 @@ function doPost(e) {
                 showInvBanner('Perhitungan Avg Pemakaian & DOI Packaging berhasil diperbarui.', 'success');
             });
             document.getElementById('inv-pkg-export-btn')?.addEventListener('click', exportInvPackagingToExcel);
-            document.getElementById('inv-pkg-prev-btn')?.addEventListener('click', () => {
-                if (invMonState.packaging.currentPage > 1) { invMonState.packaging.currentPage--; renderInvPackagingTable(); }
-            });
-            document.getElementById('inv-pkg-next-btn')?.addEventListener('click', () => {
-                const totalPages = Math.ceil(invMonState.packaging.filteredRows.length / invMonState.packaging.rowsPerPage);
-                if (invMonState.packaging.currentPage < totalPages) { invMonState.packaging.currentPage++; renderInvPackagingTable(); }
-            });
+
+            // Progressive scroll handlers
+            attachInvInfiniteScroll('inv-pm-table-scroll', 'pm', 'filteredProducts', renderInvPmTable);
+            attachInvInfiniteScroll('inv-def-table-scroll', 'defect', 'filteredRows', renderInvDefectTable);
+            attachInvInfiniteScroll('inv-pkg-table-scroll', 'packaging', 'filteredRows', renderInvPackagingTable);
         }
 
         function initInventoryView() {
