@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSheet Dynamic Connector & Report Sync</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-md shadow-emerald-600/20 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 9v12M15 9v12"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">GSheet Dynamic Sync</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Auto-Detect Sheet, Header & Penyesuaian Report Otomatis</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Status Badge -->
+                <div id="connectionStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                    <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span>Belum Terhubung</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- STEP 1: KONEKSI LINK SHARE & PILIH TAB SHEET -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                <!-- Input Link Share Google Sheets -->
+                <div class="flex-1 space-y-1.5">
+                    <label for="gsheetShareUrlInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        1. Link Share Google Sheets
+                    </label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <div class="relative flex-1">
+                            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                            <input type="text" id="gsheetShareUrlInput"
+                                placeholder="Tempel link share GSheet (contoh: https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5.../edit?usp=sharing)"
+                                class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                        </div>
+                        <button id="btnConnect" onclick="connectToGSheet()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.99] transition shadow-sm shrink-0 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
+                            <span>Hubungkan</span>
+                        </button>
+                        <button id="btnSaveLink" onclick="saveGSheetLink()" title="Simpan Link agar Tetap Terkoneksi Otomatis" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 text-white hover:bg-slate-900 active:scale-[0.99] transition shadow-sm shrink-0 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                            <span>Simpan</span>
+                        </button>
+                        <button id="btnClearSavedLink" onclick="clearSavedGSheetLink()" title="Hapus Link Tersimpan" class="hidden inline-flex items-center justify-center p-2.5 rounded-xl text-sm font-semibold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition shrink-0 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-[11px] text-slate-400">
+                            Pastikan pengaturan berbagi file GSheet diset ke <strong class="text-slate-600">"Siapa saja yang memiliki link (Anyone with the link)"</strong> agar seluruh tab & header dapat dibaca otomatis.
+                        </p>
+                        <div class="flex items-center gap-2">
+                            <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-md cursor-pointer select-none" title="Otomatis menyusun ulang report & menyalin ke clipboard setiap ada data baru">
+                                <input type="checkbox" id="autoSyncOnAddToggle" checked onchange="persistActiveSelectionIfSaved()" class="rounded text-indigo-600 focus:ring-indigo-500">
+                                <span>Auto-Sync saat Data Baru Ditambah</span>
+                            </label>
+                            <span id="savedLinkBadge" class="hidden inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                                <span>Konfigurasi & Pilihan Tersimpan</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pilih Tab Sheet & Baris Header -->
+                <div class="w-full lg:w-96 space-y-1.5">
+                    <label for="sheetSelector" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        2. Pilih Tab Sheet di GSheet
+                    </label>
+                    <div class="flex gap-2">
+                        <select id="sheetSelector" onchange="onSelectSheet(this.value)" disabled
+                            class="flex-1 px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-slate-800">
+                            <option value="">-- Hubungkan Link GSheet Dulu --</option>
+                        </select>
+                        <button id="btnAddCustomTab" onclick="promptAddSheetTab()" disabled title="Tambah Nama Tab Sheet (Bisa Banyak Sekaligus)"
+                            class="px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 disabled:opacity-50 transition text-xs font-semibold cursor-pointer">
+                            +Tab
+                        </button>
+                        <button id="btnRefreshSheet" onclick="refreshCurrentSheet()" disabled title="Muat Ulang Struktur Kolom"
+                            class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 disabled:opacity-50 transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px] text-slate-500">
+                        <span>Baris Header:</span>
+                        <input type="number" id="headerRowInput" value="1" min="1" max="20" onchange="reparseHeaderRow()"
+                            class="w-12 px-1.5 py-0.5 text-center bg-slate-50 border border-slate-200 rounded-md font-semibold text-slate-700">
+                        <span class="text-slate-400">(Otomatis deteksi kolom)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 2: PEMETAAN KOLOM OTOMATIS (DYNAMIC COLUMN MAPPING) -->
+        <section id="mappingSection" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 animate-fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">AUTO-MAP</span>
+                        <h2 class="text-base font-bold text-slate-900">Pemetaan Kolom Otomatis Sesuai Header GSheet</h2>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">
+                        Urutan kolom di bawah mengikuti persis posisi kolom (<code class="text-slate-700 font-semibold">A, B, C...</code>) pada tab <span id="activeSheetBadge" class="font-semibold text-emerald-700"></span>. Anda juga dapat menyesuaikan pemetaan secara manual.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="autoMapColumns()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.21 1.21 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/></svg>
+                        <span>Deteksi Ulang Otomatis</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Kartu Kolom -->
+            <div id="columnMappingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4">
+                <!-- Diisi secara dinamis oleh JavaScript -->
+            </div>
+        </section>
+
+        <!-- STEP 3: WORKSPACE DUA PANEL (DATA APLIKASI VS PREVIEW REPORT GSHEET) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+
+            <!-- PANEL KIRI: DATA INTERNAL APLIKASI -->
+            <section class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+                            <span>Data Sumber Aplikasi</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Total <span id="appRecordCount" class="font-semibold text-slate-700">0</span> baris siap disinkronkan ke report</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="openAddRecordModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
+                            <span>Tambah Data</span>
+                        </button>
+                        <button onclick="resetSampleAppData()" title="Reset Data Contoh" class="p-1.5 rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabel Data Aplikasi -->
+                <div class="overflow-x-auto overflow-y-auto flex-1 max-h-[225px]">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead class="bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider sticky top-0 z-10 border-b border-slate-200">
+                            <tr>
+                                <th class="py-2.5 px-3">ID</th>
+                                <th class="py-2.5 px-3">Tanggal</th>
+                                <th class="py-2.5 px-3">Pelanggan</th>
+                                <th class="py-2.5 px-3">Produk</th>
+                                <th class="py-2.5 px-3 text-right">Total</th>
+                                <th class="py-2.5 px-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appDataTableBody" class="divide-y divide-slate-100 text-slate-700">
+                            <!-- Diisi oleh JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- PANEL KANAN: HASIL PENYESUAIAN REPORT SESUAI URUTAN KOLOM GSHEET -->
+            <section class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-emerald-50/40">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h2"/><path d="M8 17h2"/><path d="M14 13h2"/><path d="M14 17h2"/></svg>
+                            <span>Preview & Penyesuaian Report GSheet</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">
+                            Otomatis menyusun ulang kolom sesuai struktur tab: <strong id="targetSheetLabel" class="text-emerald-700">-</strong>
+                        </p>
+                    </div>
+
+                    <!-- Kontrol Mode Sync & Eksekusi -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="syncModeSelect" class="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="upsert">Update / Tambah (Upsert by ID)</option>
+                            <option value="append">Tambahkan di Bawah (Append)</option>
+                            <option value="replace">Timpa Semua Isi Report (Replace)</option>
+                        </select>
+
+                        <button id="btnSyncNow" onclick="syncReportToGSheet()" disabled
+                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-xs cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                            <span>Sesuaikan Report</span>
+                        </button>
+
+                        <button id="btnCopyTable" onclick="copyReportToClipboard()" disabled title="Salin Tabel (Format TSV siap Paste ke GSheet)"
+                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                            <span>Salin Semua (A1)</span>
+                        </button>
+
+                        <button id="btnCopyNewOnly" onclick="copyNewRowsOnlyToClipboard()" disabled title="Salin Hanya Data Baru dari Aplikasi (Tanpa Header, siap Paste di baris kosong paling bawah GSheet)"
+                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1"/></svg>
+                            <span>Salin Data Baru Saja</span>
+                        </button>
+
+                        <button id="btnExportCsv" onclick="exportMappedCSV()" disabled title="Unduh CSV sesuai urutan kolom GSheet"
+                            class="p-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabel Preview GSheet -->
+                <div id="gsheetPreviewWrapper" class="overflow-x-auto overflow-y-auto flex-1 max-h-[225px] relative">
+                    <div id="gsheetEmptyState" class="py-10 px-6 text-center space-y-2">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700">Belum Ada Sheet yang Dipilih</p>
+                        <p class="text-xs text-slate-400 max-w-md mx-auto">
+                            Tempel <strong>Link Share Google Sheets</strong> di atas lalu klik <strong>Hubungkan</strong> untuk membaca tab sheet, header, dan menyesuaikan urutan kolom report secara otomatis.
+                        </p>
+                    </div>
+
+                    <table id="gsheetPreviewTable" class="hidden w-full text-left border-collapse text-xs">
+                        <thead id="gsheetPreviewHead" class="bg-slate-100 text-slate-700 font-bold sticky top-0 z-10 border-b border-slate-200">
+                            <!-- Header dinamis sesuai GSheet -->
+                        </thead>
+                        <tbody id="gsheetPreviewBody" class="divide-y divide-slate-100 text-slate-700">
+                            <!-- Baris data terurut dinamis -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Legend Footer -->
+                <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                    <div class="flex items-center gap-4">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-100 border border-emerald-300"></span> Data Baru / Diperbarui dari Aplikasi</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-white border border-slate-300"></span> Data Eksisting di GSheet</span>
+                    </div>
+                    <span id="lastSyncTimestamp" class="text-slate-400">Siap menyusun report</span>
+                </div>
+            </section>
+        </div>
+
+        <!-- PANEL OPSIONAL: AUTO-PUSH LANGSUNG KE GSHEET (WEBHOOK / BRIDGE) -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">PENTING: TULIS LANGSUNG KE GSHEET</span>
+                        <h3 class="text-xs font-bold text-slate-800">Kenapa Data Belum Bertambah Otomatis di File GSheet?</h3>
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">
+                        Secara keamanan browser Google, <strong>Link Share GSheet biasa hanya mengizinkan aplikasi membaca data</strong> (tidak bisa menulis langsung ke sel dari browser tanpa jembatan). Tanpa URL Bridge di bawah, aplikasi otomatis <strong>menyalin baris report ke Clipboard Anda</strong> sehingga Anda tinggal menekan <strong>Ctrl+V</strong> di sel <strong>A1</strong> Google Sheets.
+                        <br>Agar data baru <strong>langsung masuk otomatis ke sel Google Sheets tanpa Ctrl+V</strong>, pasang 1x skrip penerima gratis di GSheet Anda lalu tempel URL-nya di sini:
+                    </p>
+                </div>
+                <div class="flex flex-col gap-2 w-full md:w-[440px] shrink-0">
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="url" id="autoPushWebhookInput" onchange="persistActiveSelectionIfSaved()"
+                            placeholder="Tempel URL Web App / Webhook Bridge di sini..."
+                            class="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button type="button" onclick="saveGSheetLink()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900 transition shrink-0 cursor-pointer">
+                            Simpan URL
+                        </button>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="button" onclick="openBridgeScriptModal()" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 underline cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                            <span>Lihat & Salin Kode Penerima Otomatis untuk GSheet (1 Menit Pasang)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL KODE PENERIMA OTOMATIS DI GSHEET -->
+    <div id="bridgeScriptModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-2xl w-full overflow-hidden animate-fade-in">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-900">Kode Penerima Otomatis di Google Sheets</h3>
+                    <p class="text-[11px] text-slate-500">Cukup pasang 1 kali di GSheet Anda agar setiap data baru dari aplikasi langsung masuk ke baris GSheet.</p>
+                </div>
+                <button onclick="closeBridgeScriptModal()" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-3 text-xs">
+                <ol class="list-decimal list-inside space-y-1 text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <li>Buka file Google Sheets Anda, klik menu <strong>Ekstensi (Extensions) &rarr; Apps Script</strong>.</li>
+                    <li>Hapus kode bawaan, lalu <strong>Tempel (Paste)</strong> kode di bawah ini dan klik ikon <strong>Simpan (Ctrl+S)</strong>.</li>
+                    <li>Klik <strong>Terapkan (Deploy) &rarr; Deployment baru &rarr; Jenis: Aplikasi Web</strong>, set akses ke <strong>Siapa saja (Anyone)</strong>, lalu salin URL-nya ke kotak <strong>Endpoint Otomatis</strong> di aplikasi ini.</li>
+                </ol>
+                <div class="relative">
+                    <pre id="bridgeCodeBlock" class="bg-slate-900 text-emerald-300 p-3.5 rounded-xl overflow-x-auto text-[11px] leading-relaxed font-mono">function doPost(e) {
+  var payload = JSON.parse(e.postData.contents);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(payload.sheetName);
+  if (!sheet) return ContentService.createTextOutput("Sheet not found");
+
+  var headerRow = payload.headerRow || 1;
+  var headers = payload.headers || [];
+  var rows = payload.rows || [];
+  var mode = payload.syncMode || "upsert";
+
+  if (mode === "replace" || mode === "upsert") {
+    var lastRow = sheet.getLastRow();
+    if (lastRow > headerRow) {
+      sheet.getRange(headerRow + 1, 1, lastRow - headerRow, headers.length).clearContent();
+    }
+    if (rows.length > 0) {
+      sheet.getRange(headerRow + 1, 1, rows.length, headers.length).setValues(rows);
+    }
+  } else if (mode === "append" && rows.length > 0) {
+    var startRow = Math.max(headerRow + 1, sheet.getLastRow() + 1);
+    sheet.getRange(startRow, 1, rows.length, headers.length).setValues(rows);
+  }
+  return ContentService.createTextOutput("OK");
+}</pre>
+                    <button type="button" onclick="copyBridgeCode()" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-500 cursor-pointer">
+                        Salin Kode
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH NAMA TAB SHEET -->
+    <div id="customTabModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full overflow-hidden animate-fade-in">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900">Muat Daftar Tab Sheet (Satu atau Banyak)</h3>
+                <button onclick="closeCustomTabModal()" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form onsubmit="submitCustomTab(event)" class="p-5 space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Tab Sheet di GSheet (pisahkan dengan koma atau baris baru)</label>
+                    <textarea id="customTabNameInput" rows="3" placeholder="Contoh: Users, ReturOffline, DispatchOffline, InventoryStock, DriverVehicle, DriverExpense, DriverCheckin" required
+                        class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
+                    <p class="text-[11px] text-slate-400 mt-1">Setiap nama tab akan langsung diverifikasi ke file GSheet Anda dan muncul di combobox pilihan tab.</p>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeCustomTabModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">Verifikasi & Muat Tab</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH DATA BARU APLIKASI -->
+    <div id="recordModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full overflow-hidden animate-fade-in">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900">Tambah Data Baru ke Aplikasi</h3>
+                <button onclick="closeAddRecordModal()" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form onsubmit="saveNewRecord(event)" class="p-5 space-y-3 text-xs">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">ID Transaksi</label>
+                        <input type="text" id="fieldId" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Tanggal</label>
+                        <input type="date" id="fieldDate" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Nama Pelanggan</label>
+                    <input type="text" id="fieldCustomer" placeholder="Contoh: PT Maju Bersama" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Produk / Layanan</label>
+                        <input type="text" id="fieldProduct" placeholder="Contoh: Cloud ERP" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Kategori</label>
+                        <select id="fieldCategory" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <option value="Software">Software</option>
+                            <option value="Hardware">Hardware</option>
+                            <option value="Konsultasi">Konsultasi</option>
+                            <option value="Layanan">Layanan</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Jumlah (Qty)</label>
+                        <input type="number" id="fieldQty" value="1" min="1" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Harga Satuan (Rp)</label>
+                        <input type="number" id="fieldPrice" value="1000000" min="0" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Status</label>
+                        <select id="fieldStatus" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <option value="Lunas">Lunas</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Proses">Proses</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">PIC / Sales</label>
+                        <input type="text" id="fieldPic" value="Rina Wijaya" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeAddRecordModal()" class="px-3.5 py-2 rounded-xl font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl font-semibold bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer">Simpan & Sinkronkan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        // =========================================================================
+        // 1. STATE & DATA DEFINITION
+        // =========================================================================
+        const APP_FIELDS = [
+            { key: 'id', label: 'ID Transaksi', aliases: ['id', 'id transaksi', 'kode', 'no transaksi', 'trx id', 'invoice', 'no'] },
+            { key: 'tanggal', label: 'Tanggal', aliases: ['tanggal', 'tgl', 'date', 'waktu', 'created at', 'periode'] },
+            { key: 'pelanggan', label: 'Nama Pelanggan', aliases: ['pelanggan', 'nama pelanggan', 'customer', 'client', 'klien', 'nama', 'buyer'] },
+            { key: 'produk', label: 'Produk / Layanan', aliases: ['produk', 'nama produk', 'item', 'barang', 'layanan', 'product', 'deskripsi'] },
+            { key: 'kategori', label: 'Kategori', aliases: ['kategori', 'category', 'jenis', 'tipe', 'divisi'] },
+            { key: 'qty', label: 'Jumlah (Qty)', aliases: ['qty', 'jumlah', 'kuantitas', 'quantity', 'unit', 'jml'] },
+            { key: 'harga', label: 'Harga Satuan', aliases: ['harga', 'harga satuan', 'price', 'unit price', 'tarif'] },
+            { key: 'total', label: 'Total Nilai', aliases: ['total', 'total nilai', 'total harga', 'amount', 'subtotal', 'nominal', 'pendapatan', 'revenue'] },
+            { key: 'status', label: 'Status', aliases: ['status', 'keterangan', 'state', 'pembayaran', 'status pembayaran'] },
+            { key: 'pic', label: 'PIC / Sales', aliases: ['pic', 'sales', 'petugas', 'staff', 'admin', 'marketing'] }
+        ];
+
+        const INITIAL_APP_DATA = [
+            { id: 'TRX-101', tanggal: '2026-12-01', pelanggan: 'PT Nusantara Digital', produk: 'Cloud ERP Enterprise', kategori: 'Software', qty: 2, harga: 4500000, total: 9000000, status: 'Lunas', pic: 'Rina Wijaya' },
+            { id: 'TRX-102', tanggal: '2026-12-01', pelanggan: 'CV Mitra Sejahtera', produk: 'POS Kasir Pro', kategori: 'Software', qty: 5, harga: 1200000, total: 6000000, status: 'Lunas', pic: 'Budi Santoso' },
+            { id: 'TRX-103', tanggal: '2026-12-02', pelanggan: 'Klinik Sehat Sentosa', produk: 'Integrasi API SIMRS', kategori: 'Konsultasi', qty: 1, harga: 7500000, total: 7500000, status: 'Pending', pic: 'Rina Wijaya' },
+            { id: 'TRX-104', tanggal: '2026-12-02', pelanggan: 'Toko Sinar Abadi', produk: 'Barcode Scanner X2', kategori: 'Hardware', qty: 4, harga: 850000, total: 3400000, status: 'Lunas', pic: 'Dimas Pratama' }
+        ];
+
+        let state = {
+            mode: 'none', // 'public_link'
+            shareUrl: '',
+            spreadsheetId: '',
+            initialGid: '0',
+            cachedFirstGviz: null,
+            sheets: [],
+            activeSheetName: '',
+            rawSheetGrid: [],
+            gsheetHeaders: [],
+            gsheetExistingRows: [],
+            columnMapping: {},
+            savedMappingOverride: null,
+            appData: JSON.parse(JSON.stringify(INITIAL_APP_DATA))
+        };
+
+        // =========================================================================
+        // 2. EKSTRAKSI LINK SHARE GOOGLE SHEETS & AUTO-DISCOVERY TAB SHEET
+        // =========================================================================
+        function extractSpreadsheetId(url) {
+            const match = String(url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+            return match ? match[1] : null;
+        }
+
+        function extractGid(url) {
+            const match = String(url || '').match(/[#?&]gid=(\d+)/);
+            return match ? match[1] : '0';
+        }
+
+        async function discoverAllSheetTabs(spreadsheetId, fallbackGid = '0') {
+            const targetUrls = [
+                `https://docs.google.com/spreadsheets/d/${spreadsheetId}/htmlview`,
+                `https://docs.google.com/spreadsheets/d/${spreadsheetId}/pubhtml`,
+                `https://docs.google.com/spreadsheets/d/${spreadsheetId}/edit?usp=sharing`
+            ];
+
+            const proxyBuilders = [
+                (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+                (u) => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`,
+                (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`,
+                (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+                (u) => `https://thingproxy.freeboard.io/fetch/${u}`
+            ];
+
+            // Pindai seluruh proxy secara paralel agar cepat dan mengambil daftar tab asli dari file GSheet
+            for (const targetUrl of targetUrls) {
+                try {
+                    const tabs = await Promise.any(proxyBuilders.map(async (buildProxy) => {
+                        const controller = new AbortController();
+                        const timer = setTimeout(() => controller.abort(), 8000);
+                        try {
+                            const resp = await fetch(buildProxy(targetUrl), { signal: controller.signal });
+                            clearTimeout(timer);
+                            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+
+                            let rawText = await resp.text();
+                            if (rawText.trim().startsWith('{') && rawText.includes('"contents"')) {
+                                try {
+                                    const parsedJson = JSON.parse(rawText);
+                                    if (parsedJson && parsedJson.contents) rawText = parsedJson.contents;
+                                } catch (e) {}
+                            }
+
+                            const parsed = parseTabsFromGoogleSheetHtml(rawText);
+                            if (!parsed || parsed.length === 0) throw new Error('No tabs found');
+                            return parsed;
+                        } catch (err) {
+                            clearTimeout(timer);
+                            throw err;
+                        }
+                    }));
+
+                    if (tabs && tabs.length > 0) {
+                        return tabs;
+                    }
+                } catch (aggregateErr) {
+                    // Lanjut ke targetUrl berikutnya
+                }
+            }
+
+            // Jika proxy diblokir oleh sandbox browser, tampilkan hanya tab aktif dari link yang dihubungkan
+            // (tanpa menebak nama tab palsu yang tidak ada di file GSheet)
+            return [{ name: `Tab Utama (gid=${fallbackGid})`, gid: fallbackGid }];
+        }
+
+        function parseTabsFromGoogleSheetHtml(html) {
+            const found = [];
+            const seenKeys = new Set();
+
+            const pushTab = (name, gid) => {
+                const cleanName = String(name || '')
+                    .replace(/\\u0026/g, '&')
+                    .replace(/\\u003d/g, '=')
+                    .replace(/\\"/g, '"')
+                    .replace(/&amp;/g, '&')
+                    .replace(/<[^>]*>/g, '')
+                    .trim();
+                const cleanGid = String(gid || '').trim();
+                const uniqueKey = cleanGid ? `gid:${cleanGid}` : `name:${cleanName.toLowerCase()}`;
+                if (cleanName && !seenKeys.has(uniqueKey)) {
+                    seenKeys.add(uniqueKey);
+                    found.push({ name: cleanName, gid: cleanGid || null });
+                }
+            };
+
+            // Pola 1A: items.push({name: "...", pageUrl: "...gid=123..."}) pada htmlview/pubhtml
+            const regex1a = /items\.push\(\{\s*name:\s*"((?:[^"\\]|\\.)*)"\s*,\s*pageUrl:\s*"[^"]*?gid=(\d+)/g;
+            let m;
+            while ((m = regex1a.exec(html)) !== null) {
+                pushTab(m[1], m[2]);
+            }
+
+            // Pola 1B: Blok items.push({...}) dengan urutan properti bebas
+            const itemsBlockRegex = /items\.push\(\{([\s\S]*?)\}\);/g;
+            while ((m = itemsBlockRegex.exec(html)) !== null) {
+                const block = m[1];
+                const nameMatch = block.match(/name:\s*"((?:[^"\\]|\\.)*)"/);
+                const gidMatch = block.match(/gid=(\d+)/);
+                if (nameMatch) {
+                    pushTab(nameMatch[1], gidMatch ? gidMatch[1] : null);
+                }
+            }
+
+            // Pola 2: <li id="sheet-button-123"><a ...>Nama Tab</a></li>
+            const regex2 = /id=["']sheet-button-(\d+)["'][^>]*>([\s\S]*?)<\/li>/gi;
+            while ((m = regex2.exec(html)) !== null) {
+                pushTab(m[2], m[1]);
+            }
+
+            // Pola 3: Metadata JSON internal Google Sheets ("name":"...","index":0,"id":"123")
+            const regex3 = /"name":"((?:[^"\\]|\\.)*)","index":\d+,"id":"(\d+)"/g;
+            while ((m = regex3.exec(html)) !== null) {
+                pushTab(m[1], m[2]);
+            }
+
+            // Pola 4: Array bootstrap Google Sheets [gid, "SheetName"]
+            const regex4 = /\[(\d{1,12}),"((?:[^"\\]|\\.)+)",\d+,\d+/g;
+            while ((m = regex4.exec(html)) !== null) {
+                if (m[2].length <= 60 && !m[2].includes('http') && !m[2].includes('/')) {
+                    pushTab(m[2], m[1]);
+                }
+            }
+
+            return found;
+        }
+
+        function fetchGvizJsonp(spreadsheetId, queryParam) {
+            return new Promise((resolve, reject) => {
+                const callbackName = 'gsheetCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                const script = document.createElement('script');
+                const timeoutId = setTimeout(() => {
+                    cleanup();
+                    reject(new Error('Waktu koneksi habis (timeout).'));
+                }, 7000);
+
+                function cleanup() {
+                    clearTimeout(timeoutId);
+                    delete window[callbackName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[callbackName] = function (response) {
+                    cleanup();
+                    if (!response || response.status === 'error') {
+                        const msg = response && response.errors && response.errors[0]
+                            ? response.errors[0].detailed_message || response.errors[0].message
+                            : 'Sheet tidak dapat diakses.';
+                        reject(new Error(msg));
+                    } else {
+                        resolve(response);
+                    }
+                };
+
+                script.onerror = function () {
+                    cleanup();
+                    reject(new Error('Gagal memuat script gviz.'));
+                };
+
+                script.src = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?${queryParam}&tqx=responseHandler:${callbackName}`;
+                document.body.appendChild(script);
+            });
+        }
+
+        async function fetchGvizWithFallback(spreadsheetId, queryParam) {
+            try {
+                return await fetchGvizJsonp(spreadsheetId, queryParam);
+            } catch (jsonpErr) {
+                try {
+                    const csvUrl = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?${queryParam}&tqx=out:csv`;
+                    const resp = await fetch(csvUrl);
+                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                    const csvText = await resp.text();
+                    return parseCsvToGvizShape(csvText);
+                } catch (csvErr) {
+                    throw new Error('Tidak dapat membaca link GSheet secara langsung. Pastikan file GSheet diset ke "Anyone with the link".');
+                }
+            }
+        }
+
+        function parseCsvToGvizShape(csvText) {
+            const rows = [];
+            let cur = '';
+            let inQuotes = false;
+            let row = [];
+            for (let i = 0; i < csvText.length; i++) {
+                const ch = csvText[i];
+                const next = csvText[i + 1];
+                if (ch === '"' && inQuotes && next === '"') {
+                    cur += '"';
+                    i++;
+                } else if (ch === '"') {
+                    inQuotes = !inQuotes;
+                } else if (ch === ',' && !inQuotes) {
+                    row.push(cur);
+                    cur = '';
+                } else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+                    if (ch === '\r') i++;
+                    row.push(cur);
+                    rows.push(row);
+                    row = [];
+                    cur = '';
+                } else {
+                    cur += ch;
+                }
+            }
+            if (cur.length > 0 || row.length > 0) {
+                row.push(cur);
+                rows.push(row);
+            }
+
+            const maxCols = rows.reduce((m, r) => Math.max(m, r.length), 0);
+            const cols = Array.from({ length: maxCols }, (_, idx) => ({
+                label: (rows[0] && rows[0][idx]) || ''
+            }));
+            const dataRows = rows.slice(1).map(r => ({
+                c: Array.from({ length: maxCols }, (_, idx) => ({ v: r[idx] !== undefined ? r[idx] : '' }))
+            }));
+            return { table: { cols, rows: dataRows } };
+        }
+
+        // =========================================================================
+        // 3. KONEKSI UTAMA, SIMPAN KONFIGURASI LENGKAP & PEMILIHAN TAB SHEET
+        // =========================================================================
+        const STORAGE_KEY_GSHEET = 'gsheet_connector_saved_config_v2';
+
+        async function saveGSheetLink() {
+            const url = document.getElementById('gsheetShareUrlInput').value.trim();
+            if (!url) {
+                showToast('Tempel Link Share Google Sheets terlebih dahulu sebelum menyimpan.', 'warning');
+                return;
+            }
+
+            const extractedId = extractSpreadsheetId(url);
+            if (!extractedId) {
+                showToast('Format link tidak valid. Pastikan link berasal dari Google Sheets.', 'error');
+                return;
+            }
+
+            // Jika belum terhubung dengan link ini, hubungkan terlebih dahulu
+            if (state.spreadsheetId !== extractedId || state.mode !== 'public_link') {
+                await connectToGSheet();
+            }
+
+            if (state.spreadsheetId === extractedId && state.mode === 'public_link') {
+                const payload = buildCurrentConfigPayload(url);
+                try {
+                    localStorage.setItem(STORAGE_KEY_GSHEET, JSON.stringify(payload));
+                    updateSavedLinkIndicator(true);
+                    showToast('Link beserta seluruh pilihan tab, pemetaan kolom & mode sync berhasil disimpan!', 'success');
+                } catch (e) {
+                    showToast('Gagal menyimpan konfigurasi ke penyimpanan browser.', 'error');
+                }
+            }
+        }
+
+        function buildCurrentConfigPayload(customUrl = null) {
+            return {
+                url: customUrl || state.shareUrl || document.getElementById('gsheetShareUrlInput').value.trim(),
+                activeSheetName: document.getElementById('sheetSelector').value || state.activeSheetName || '',
+                customTabs: (state.sheets || []).filter(s => s && s.gid === null).map(s => s.name),
+                headerRow: parseInt(document.getElementById('headerRowInput').value) || 1,
+                columnMapping: { ...state.columnMapping },
+                syncMode: document.getElementById('syncModeSelect').value || 'upsert',
+                autoSyncOnAdd: document.getElementById('autoSyncOnAddToggle').checked,
+                webhookUrl: document.getElementById('autoPushWebhookInput').value.trim()
+            };
+        }
+
+        function persistActiveSelectionIfSaved() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_GSHEET);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                const currentUrl = state.shareUrl || document.getElementById('gsheetShareUrlInput').value.trim();
+                if (parsed && parsed.url === currentUrl) {
+                    const updated = buildCurrentConfigPayload(currentUrl);
+                    localStorage.setItem(STORAGE_KEY_GSHEET, JSON.stringify(updated));
+                }
+            } catch (e) {}
+        }
+
+        function clearSavedGSheetLink() {
+            try {
+                localStorage.removeItem(STORAGE_KEY_GSHEET);
+            } catch (e) {}
+            state.savedMappingOverride = null;
+            updateSavedLinkIndicator(false);
+            showToast('Link & konfigurasi tersimpan telah dihapus.', 'info');
+        }
+
+        function updateSavedLinkIndicator(isSaved) {
+            const badge = document.getElementById('savedLinkBadge');
+            const clearBtn = document.getElementById('btnClearSavedLink');
+            if (isSaved) {
+                badge.classList.remove('hidden');
+                clearBtn.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+                clearBtn.classList.add('hidden');
+            }
+        }
+
+        async function restoreSavedGSheetLink() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_GSHEET);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (saved && saved.url) {
+                    document.getElementById('gsheetShareUrlInput').value = saved.url;
+                    if (saved.headerRow) {
+                        document.getElementById('headerRowInput').value = saved.headerRow;
+                    }
+                    if (saved.syncMode) {
+                        document.getElementById('syncModeSelect').value = saved.syncMode;
+                    }
+                    if (typeof saved.autoSyncOnAdd === 'boolean') {
+                        document.getElementById('autoSyncOnAddToggle').checked = saved.autoSyncOnAdd;
+                    }
+                    if (saved.webhookUrl) {
+                        document.getElementById('autoPushWebhookInput').value = saved.webhookUrl;
+                    }
+                    if (saved.columnMapping && Object.keys(saved.columnMapping).length > 0) {
+                        state.savedMappingOverride = {
+                            sheetName: saved.activeSheetName || '',
+                            mapping: { ...saved.columnMapping }
+                        };
+                    }
+                    updateSavedLinkIndicator(true);
+                    await connectToGSheet(saved.activeSheetName || null, saved.customTabs || []);
+                }
+            } catch (e) {}
+        }
+
+        async function connectToGSheet(preferredSheetName = null, savedCustomTabs = []) {
+            const url = document.getElementById('gsheetShareUrlInput').value.trim();
+            if (!url) {
+                showToast('Masukkan Link Share Google Sheets terlebih dahulu.', 'warning');
+                return;
+            }
+
+            const spreadsheetId = extractSpreadsheetId(url);
+            if (!spreadsheetId) {
+                showToast('Link tidak valid. Pastikan menggunakan URL lengkap Google Sheets (https://docs.google.com/spreadsheets/d/...).', 'error');
+                return;
+            }
+
+            const gid = extractGid(url);
+            const btn = document.getElementById('btnConnect');
+            btn.disabled = true;
+            btn.innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span>Membaca...</span>`;
+
+            try {
+                const [firstGviz, discoveredTabs] = await Promise.all([
+                    fetchGvizWithFallback(spreadsheetId, `gid=${gid}`),
+                    discoverAllSheetTabs(spreadsheetId, gid)
+                ]);
+
+                state.mode = 'public_link';
+                state.shareUrl = url;
+                state.spreadsheetId = spreadsheetId;
+                state.initialGid = gid;
+                state.cachedFirstGviz = firstGviz;
+
+                const tabs = discoveredTabs.length > 0
+                    ? discoveredTabs
+                    : [{ name: `Tab Aktif (gid=${gid})`, gid: gid }];
+
+                if (Array.isArray(savedCustomTabs)) {
+                    savedCustomTabs.forEach(customName => {
+                        if (customName && !tabs.some(t => t.name === customName)) {
+                            tabs.push({ name: customName, gid: null });
+                        }
+                    });
+                }
+
+                state.sheets = tabs;
+                const matchedTabByGid = tabs.find(t => String(t.gid) === String(gid));
+                const targetTabName = (preferredSheetName && tabs.some(t => t.name === preferredSheetName))
+                    ? preferredSheetName
+                    : (matchedTabByGid ? matchedTabByGid.name : tabs[0].name);
+
+                populateSheetSelector(tabs, targetTabName);
+                updateConnectionBadge(true, `Terhubung (${tabs.length} Tab)`);
+                showToast(`Berhasil terhubung! Ditemukan ${tabs.length} tab sheet pada file GSheet.`, 'success');
+            } catch (error) {
+                updateConnectionBadge(false, 'Gagal Membaca GSheet');
+                showToast(`Gagal membaca GSheet: ${error.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>Hubungkan</span>`;
+            }
+        }
+
+        function populateSheetSelector(sheets, defaultSheetName = null) {
+            const selector = document.getElementById('sheetSelector');
+            selector.disabled = false;
+            document.getElementById('btnRefreshSheet').disabled = false;
+            document.getElementById('btnAddCustomTab').disabled = false;
+
+            selector.innerHTML = sheets.map(s => {
+                const name = typeof s === 'string' ? s : s.name;
+                return `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`;
+            }).join('');
+
+            const targetSheet = defaultSheetName || (typeof sheets[0] === 'string' ? sheets[0] : sheets[0]?.name);
+            if (targetSheet) {
+                selector.value = targetSheet;
+                onSelectSheet(targetSheet);
+            }
+        }
+
+        async function syncReportToGSheet(isAutoTriggered = false) {
+            if (!state.activeSheetName) return;
+
+            const mergedRows = computeMergedReportRows();
+            const plainRows = mergedRows.map(r => r.cells);
+            state.gsheetExistingRows = plainRows;
+
+            const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('lastSyncTimestamp').textContent = `${isAutoTriggered ? 'Auto-Sync' : 'Disinkronkan'} pada ${nowStr}`;
+            renderGSheetPreviewTable();
+
+            // 1. Jika Webhook/Bridge URL diisi, kirim otomatis ke GSheet via HTTP POST
+            const webhookUrl = (document.getElementById('autoPushWebhookInput').value || '').trim();
+            if (webhookUrl) {
+                try {
+                    await fetch(webhookUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            spreadsheetId: state.spreadsheetId,
+                            sheetName: state.activeSheetName,
+                            headerRow: parseInt(document.getElementById('headerRowInput').value) || 1,
+                            syncMode: document.getElementById('syncModeSelect').value,
+                            headers: state.gsheetHeaders,
+                            rows: plainRows,
+                            timestamp: new Date().toISOString()
+                        })
+                    });
+                    showToast(`Berhasil! Data otomatis ditulis langsung ke tab "${state.activeSheetName}" di file GSheet Anda.`, 'success');
+                    return;
+                } catch (err) {
+                    showToast('Gagal mengirim ke Endpoint Auto-Push, menyalin ke clipboard sebagai cadangan...', 'warning');
+                }
+            }
+
+            // 2. Salin otomatis ke clipboard format TSV siap tempel ke GSheet
+            const tsvLines = [
+                state.gsheetHeaders.join('\t'),
+                ...mergedRows.map(r => r.cells.map(c => String(c ?? '').replace(/\t|\n/g, ' ')).join('\t'))
+            ];
+            const textarea = document.createElement('textarea');
+            textarea.value = tsvLines.join('\n');
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+            } catch (e) {}
+            document.body.removeChild(textarea);
+
+            if (isAutoTriggered) {
+                showToast(`Data baru siap! Otomatis disalin ke clipboard — buka tab "${state.activeSheetName}" GSheet & tekan Ctrl+V di sel A1 (atau isi URL Auto-Push agar masuk tanpa Ctrl+V).`, 'warning');
+            } else {
+                showToast(`Report tab "${state.activeSheetName}" (${plainRows.length} baris) disalin ke clipboard! Tekan Ctrl+V di sel A1 GSheet.`, 'success');
+            }
+        }
+        async function saveNewRecord(e) {
+            e.preventDefault();
+            const qty = parseInt(document.getElementById('fieldQty').value) || 1;
+            const harga = parseInt(document.getElementById('fieldPrice').value) || 0;
+
+            state.appData.push({
+                id: document.getElementById('fieldId').value.trim(),
+                tanggal: document.getElementById('fieldDate').value,
+                pelanggan: document.getElementById('fieldCustomer').value.trim(),
+                produk: document.getElementById('fieldProduct').value.trim(),
+                kategori: document.getElementById('fieldCategory').value,
+                qty: qty,
+                harga: harga,
+                total: qty * harga,
+                status: document.getElementById('fieldStatus').value,
+                pic: document.getElementById('fieldPic').value.trim()
+            });
+
+            closeAddRecordModal();
+            renderAppDataTable();
+
+            const autoSyncEnabled = document.getElementById('autoSyncOnAddToggle').checked;
+            if (autoSyncEnabled && state.activeSheetName) {
+                await syncReportToGSheet(true);
+            } else {
+                renderGSheetPreviewTable();
+                showToast('Data baru ditambahkan ke aplikasi.', 'success');
+            }
+        }
+
+        function promptAddSheetTab() {
+            document.getElementById('customTabNameInput').value = '';
+            document.getElementById('customTabModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('customTabNameInput').focus(), 50);
+        }
+
+        function closeCustomTabModal() {
+            document.getElementById('customTabModal').classList.add('hidden');
+        }
+
+        async function submitCustomTab(e) {
+            e.preventDefault();
+            const rawInput = document.getElementById('customTabNameInput').value.trim();
+            if (!rawInput) return;
+
+            const names = rawInput
+                .split(/[\n,;]+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            if (names.length === 0) return;
+
+            closeCustomTabModal();
+            let addedCount = 0;
+
+            for (const tabName of names) {
+                if (!state.sheets.some(s => (typeof s === 'string' ? s : s.name).toLowerCase() === tabName.toLowerCase())) {
+                    state.sheets.push({ name: tabName, gid: null });
+                    addedCount++;
+                }
+            }
+
+            const firstTarget = names[0];
+            populateSheetSelector(state.sheets, firstTarget);
+            persistActiveSelectionIfSaved();
+            showToast(`${addedCount > 0 ? addedCount + ' tab sheet ditambahkan' : 'Tab dipilih'} ke daftar pilihan tab.`, 'success');
+        }
+
+        // =========================================================================
+        // 4. MEMBACA TAB SHEET, HEADER & PEMETAAN KOLOM OTOMATIS
+        // =========================================================================
+        async function onSelectSheet(sheetName) {
+            if (!sheetName) return;
+            state.activeSheetName = sheetName;
+            const headerRowIdx = Math.max(1, parseInt(document.getElementById('headerRowInput').value) || 1) - 1;
+
+            try {
+                if (state.mode === 'public_link') {
+                    const tabObj = state.sheets.find(s => (typeof s === 'string' ? s : s.name) === sheetName);
+                    const tabGid = tabObj && typeof tabObj === 'object' ? tabObj.gid : null;
+
+                    let gvizData;
+                    if (tabGid && tabGid === state.initialGid && state.cachedFirstGviz) {
+                        gvizData = state.cachedFirstGviz;
+                        state.cachedFirstGviz = null;
+                    } else if (tabGid) {
+                        gvizData = await fetchGvizWithFallback(state.spreadsheetId, `gid=${encodeURIComponent(tabGid)}`);
+                    } else {
+                        gvizData = await fetchGvizWithFallback(state.spreadsheetId, `sheet=${encodeURIComponent(sheetName)}`);
+                    }
+
+                    const cols = (gvizData.table && gvizData.table.cols) || [];
+                    const rows = (gvizData.table && gvizData.table.rows) || [];
+
+                    const colLabels = cols.map(c => (c && c.label ? String(c.label).trim() : ''));
+                    const hasColLabels = colLabels.some(lbl => lbl !== '');
+
+                    const parsedRows = rows.map(r => {
+                        const cells = (r && r.c) || [];
+                        return cols.map((_, idx) => {
+                            const cell = cells[idx];
+                            if (!cell) return '';
+                            return cell.f !== undefined && cell.f !== null ? String(cell.f) : (cell.v !== undefined && cell.v !== null ? String(cell.v) : '');
+                        });
+                    });
+
+                    const fullGrid = hasColLabels ? [colLabels, ...parsedRows] : parsedRows;
+                    state.rawSheetGrid = fullGrid;
+                    applyHeaderRowFromGrid(headerRowIdx);
+                }
+
+                document.getElementById('activeSheetBadge').textContent = sheetName;
+                document.getElementById('targetSheetLabel').textContent = sheetName;
+                document.getElementById('mappingSection').classList.remove('hidden');
+                document.getElementById('btnSyncNow').disabled = false;
+                document.getElementById('btnCopyTable').disabled = false;
+                document.getElementById('btnCopyNewOnly').disabled = false;
+                document.getElementById('btnExportCsv').disabled = false;
+
+                if (state.savedMappingOverride && state.savedMappingOverride.sheetName === sheetName) {
+                    const restoredMap = {};
+                    state.gsheetHeaders.forEach((_, idx) => {
+                        restoredMap[idx] = state.savedMappingOverride.mapping[idx] !== undefined
+                            ? state.savedMappingOverride.mapping[idx]
+                            : '';
+                    });
+                    state.columnMapping = restoredMap;
+                    state.savedMappingOverride = null;
+                    renderColumnMappingCards();
+                    renderGSheetPreviewTable();
+                } else {
+                    autoMapColumns();
+                    renderGSheetPreviewTable();
+                }
+                persistActiveSelectionIfSaved();
+            } catch (error) {
+                showToast(`Gagal membaca tab "${sheetName}": ${error.message}`, 'error');
+            }
+        }
+
+        function applyHeaderRowFromGrid(headerRowIdx) {
+            const grid = state.rawSheetGrid || [];
+            if (grid.length === 0) {
+                state.gsheetHeaders = [];
+                state.gsheetExistingRows = [];
+                return;
+            }
+            const safeIdx = Math.min(headerRowIdx, grid.length - 1);
+            const rawHeaderRow = grid[safeIdx] || [];
+            let lastNonEmpty = rawHeaderRow.length - 1;
+            while (lastNonEmpty >= 0 && String(rawHeaderRow[lastNonEmpty] || '').trim() === '') {
+                lastNonEmpty--;
+            }
+            const colCount = Math.max(1, lastNonEmpty + 1);
+            state.gsheetHeaders = rawHeaderRow.slice(0, colCount).map((h, i) => String(h || '').trim() || `Kolom ${columnIndexToLetter(i)}`);
+            state.gsheetExistingRows = grid.slice(safeIdx + 1).map(r => r.slice(0, colCount));
+        }
+
+        function reparseHeaderRow() {
+            const headerRowIdx = Math.max(1, parseInt(document.getElementById('headerRowInput').value) || 1) - 1;
+            if (state.mode === 'public_link' && state.rawSheetGrid.length > 0) {
+                applyHeaderRowFromGrid(headerRowIdx);
+                autoMapColumns();
+                renderGSheetPreviewTable();
+                showToast(`Baris header diperbarui ke baris ${headerRowIdx + 1}.`, 'success');
+            } else if (state.activeSheetName) {
+                onSelectSheet(state.activeSheetName);
+            }
+        }
+
+        function refreshCurrentSheet() {
+            if (state.activeSheetName) {
+                onSelectSheet(state.activeSheetName);
+                showToast(`Struktur kolom tab "${state.activeSheetName}" diperbarui.`, 'success');
+            }
+        }
+
+        // Algoritma Pemetaan Otomatis Header GSheet -> Field Aplikasi
+        function autoMapColumns() {
+            const mapping = {};
+            state.gsheetHeaders.forEach((header, colIdx) => {
+                const normalized = String(header || '').toLowerCase().trim().replace(/[_-]+/g, ' ');
+                let matchedKey = '';
+
+                for (const field of APP_FIELDS) {
+                    if (field.aliases.includes(normalized) || field.key === normalized) {
+                        matchedKey = field.key;
+                        break;
+                    }
+                }
+                if (!matchedKey && normalized.length > 1) {
+                    for (const field of APP_FIELDS) {
+                        if (field.aliases.some(alias => normalized.includes(alias) || alias.includes(normalized))) {
+                            matchedKey = field.key;
+                            break;
+                        }
+                    }
+                }
+                mapping[colIdx] = matchedKey;
+            });
+
+            state.columnMapping = mapping;
+            renderColumnMappingCards();
+            renderGSheetPreviewTable();
+        }
+
+        function onManualMappingChange(colIdx, fieldKey) {
+            state.columnMapping[colIdx] = fieldKey;
+            renderColumnMappingCards();
+            renderGSheetPreviewTable();
+            persistActiveSelectionIfSaved();
+        }
+
+        function renderColumnMappingCards() {
+            const container = document.getElementById('columnMappingGrid');
+            container.innerHTML = state.gsheetHeaders.map((header, idx) => {
+                const colLetter = columnIndexToLetter(idx);
+                const selectedField = state.columnMapping[idx] || '';
+                const isMatched = Boolean(selectedField);
+
+                const optionsHtml = [
+                    `<option value="">-- Abaikan / Kosongkan --</option>`,
+                    ...APP_FIELDS.map(f => `<option value="${f.key}" ${selectedField === f.key ? 'selected' : ''}>${f.label} (${f.key})</option>`)
+                ].join('');
+
+                return `
+                    <div class="p-3 rounded-xl border ${isMatched ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/60'} flex flex-col justify-between gap-2 transition">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+                                <span class="px-1.5 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700">Kolom ${colLetter}</span>
+                            </span>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${isMatched ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+                                ${isMatched ? 'Terpetakan' : 'Tidak Terpetakan'}
+                            </span>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-slate-800 truncate" title="${escapeHtml(header)}">${escapeHtml(header)}</div>
+                            <div class="text-[10px] text-slate-400">Header GSheet</div>
+                        </div>
+                        <div>
+                            <select onchange="onManualMappingChange(${idx}, this.value)"
+                                class="w-full px-2.5 py-1.5 text-xs font-medium bg-white border ${isMatched ? 'border-emerald-300 text-emerald-900' : 'border-slate-200 text-slate-600'} rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                ${optionsHtml}
+                            </select>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 5. TRANSFORMASI DATA SESUAI URUTAN KOLOM & PENYESUAIAN REPORT
+        // =========================================================================
+        function buildMappedAppRows() {
+            return state.appData.map(record => {
+                return state.gsheetHeaders.map((_, colIdx) => {
+                    const mappedKey = state.columnMapping[colIdx];
+                    if (!mappedKey) return '';
+                    const val = record[mappedKey];
+                    return val !== undefined && val !== null ? String(val) : '';
+                });
+            });
+        }
+
+        function computeMergedReportRows() {
+            const mode = document.getElementById('syncModeSelect').value;
+            const mappedNewRows = buildMappedAppRows();
+            const existing = state.gsheetExistingRows.map(r => [...r]);
+
+            if (mode === 'replace') {
+                return mappedNewRows.map(cells => ({ cells, isFromApp: true }));
+            }
+
+            if (mode === 'append') {
+                return [
+                    ...existing.map(cells => ({ cells, isFromApp: false })),
+                    ...mappedNewRows.map(cells => ({ cells, isFromApp: true }))
+                ];
+            }
+
+            // Mode 'upsert': cocokkan berdasarkan kolom ID jika dipetakan
+            const idColIdx = Object.keys(state.columnMapping).find(idx => state.columnMapping[idx] === 'id');
+            const result = existing.map(cells => ({ cells, isFromApp: false }));
+
+            mappedNewRows.forEach(newRow => {
+                if (idColIdx !== undefined) {
+                    const newId = String(newRow[idColIdx] || '').trim();
+                    const foundIdx = result.findIndex(item => String(item.cells[idColIdx] || '').trim() === newId && newId !== '');
+                    if (foundIdx !== -1) {
+                        result[foundIdx] = { cells: newRow, isFromApp: true };
+                        return;
+                    }
+                }
+                result.push({ cells: newRow, isFromApp: true });
+            });
+
+            return result;
+        }
+
+        function renderGSheetPreviewTable() {
+            if (!state.activeSheetName || state.gsheetHeaders.length === 0) return;
+
+            document.getElementById('gsheetEmptyState').classList.add('hidden');
+            const table = document.getElementById('gsheetPreviewTable');
+            table.classList.remove('hidden');
+
+            const thead = document.getElementById('gsheetPreviewHead');
+            thead.innerHTML = `
+                <tr>
+                    <th class="py-2.5 px-3 text-[11px] text-slate-400 font-semibold w-10">#</th>
+                    ${state.gsheetHeaders.map((h, idx) => `
+                        <th class="py-2.5 px-3 whitespace-nowrap">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 rounded-sm text-[10px] bg-slate-200/80 text-slate-600">${columnIndexToLetter(idx)}</span>
+                                <span>${escapeHtml(h)}</span>
+                            </div>
+                        </th>
+                    `).join('')}
+                </tr>
+            `;
+
+            const mergedRows = computeMergedReportRows();
+            const tbody = document.getElementById('gsheetPreviewBody');
+            tbody.innerHTML = mergedRows.map((rowObj, rIdx) => `
+                <tr class="${rowObj.isFromApp ? 'bg-emerald-50/70 font-medium text-emerald-950' : 'bg-white'} hover:bg-slate-50 transition">
+                    <td class="py-2 px-3 text-[11px] text-slate-400 font-mono">${rIdx + 1}</td>
+                    ${state.gsheetHeaders.map((_, cIdx) => {
+                        const val = rowObj.cells[cIdx] !== undefined ? rowObj.cells[cIdx] : '';
+                        const mappedKey = state.columnMapping[cIdx];
+                        const displayVal = (mappedKey === 'total' || mappedKey === 'harga') && !isNaN(Number(val)) && val !== ''
+                            ? formatRupiah(Number(val))
+                            : escapeHtml(String(val));
+                        return `<td class="py-2 px-3 whitespace-nowrap">${displayVal}</td>`;
+                    }).join('')}
+                </tr>
+            `).join('');
+        }
+
+        function copyReportToClipboard() {
+            if (!state.activeSheetName) return;
+            const mergedRows = computeMergedReportRows();
+            const tsvLines = [
+                state.gsheetHeaders.join('\t'),
+                ...mergedRows.map(r => r.cells.map(c => String(c ?? '').replace(/\t|\n/g, ' ')).join('\t'))
+            ];
+            copyTextToClipboard(
+                tsvLines.join('\n'),
+                `Seluruh tabel report (${mergedRows.length} baris + header) disalin! Buka tab "${state.activeSheetName}" GSheet, klik sel A1 lalu tekan Ctrl+V.`
+            );
+        }
+
+        function copyNewRowsOnlyToClipboard() {
+            if (!state.activeSheetName) return;
+            const newRows = buildMappedAppRows();
+            const tsvLines = newRows.map(cells => cells.map(c => String(c ?? '').replace(/\t|\n/g, ' ')).join('\t'));
+            copyTextToClipboard(
+                tsvLines.join('\n'),
+                `${newRows.length} baris data baru (tanpa header) disalin! Klik baris kosong paling bawah di tab "${state.activeSheetName}" GSheet lalu tekan Ctrl+V.`
+            );
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (err) {
+                showToast('Gagal menyalin ke clipboard.', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function openBridgeScriptModal() {
+            document.getElementById('bridgeScriptModal').classList.remove('hidden');
+        }
+
+        function closeBridgeScriptModal() {
+            document.getElementById('bridgeScriptModal').classList.add('hidden');
+        }
+
+        function copyBridgeCode() {
+            const code = document.getElementById('bridgeCodeBlock').textContent;
+            copyTextToClipboard(code, 'Kode penerima GSheet berhasil disalin! Tempelkan di Ekstensi > Apps Script pada file GSheet Anda.');
+        }
+
+        function exportMappedCSV() {
+            if (!state.activeSheetName) return;
+            const mergedRows = computeMergedReportRows();
+            const csvLines = [
+                state.gsheetHeaders.map(escapeCsvCell).join(','),
+                ...mergedRows.map(r => r.cells.map(escapeCsvCell).join(','))
+            ];
+            const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${state.activeSheetName}_mapped_report.csv`;
+            link.click();
+            showToast(`File CSV "${state.activeSheetName}_mapped_report.csv" berhasil diunduh.`, 'success');
+        }
+
+        // =========================================================================
+        // 6. MANAJEMEN DATA INTERNAL APLIKASI
+        // =========================================================================
+        function renderAppDataTable() {
+            document.getElementById('appRecordCount').textContent = state.appData.length;
+            const tbody = document.getElementById('appDataTableBody');
+            tbody.innerHTML = state.appData.map((row, idx) => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-2.5 px-3 font-semibold text-indigo-600 whitespace-nowrap">${escapeHtml(row.id)}</td>
+                    <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(row.tanggal)}</td>
+                    <td class="py-2.5 px-3 font-medium text-slate-800 whitespace-nowrap">${escapeHtml(row.pelanggan)}</td>
+                    <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${escapeHtml(row.produk)}</td>
+                    <td class="py-2.5 px-3 text-right font-semibold text-slate-800 whitespace-nowrap">${formatRupiah(row.total)}</td>
+                    <td class="py-2.5 px-3 text-center">
+                        <button onclick="deleteAppRecord(${idx})" title="Hapus Baris" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openAddRecordModal() {
+            const nextNum = 101 + state.appData.length;
+            document.getElementById('fieldId').value = `TRX-${nextNum}`;
+            document.getElementById('fieldDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('fieldCustomer').value = '';
+            document.getElementById('fieldProduct').value = '';
+            document.getElementById('recordModal').classList.remove('hidden');
+        }
+
+        function closeAddRecordModal() {
+            document.getElementById('recordModal').classList.add('hidden');
+        }
+
+        function deleteAppRecord(index) {
+            state.appData.splice(index, 1);
+            renderAppDataTable();
+            renderGSheetPreviewTable();
+        }
+
+        function resetSampleAppData() {
+            state.appData = JSON.parse(JSON.stringify(INITIAL_APP_DATA));
+            renderAppDataTable();
+            renderGSheetPreviewTable();
+            showToast('Data sumber aplikasi dikembalikan ke data awal.', 'info');
+        }
+
+        // =========================================================================
+        // 7. UTILITIES & INISIALISASI DOM
+        // =========================================================================
+        function updateConnectionBadge(connected, label) {
+            const badge = document.getElementById('connectionStatusBadge');
+            if (connected) {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>${escapeHtml(label)}</span>`;
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span><span>${escapeHtml(label)}</span>`;
+            }
+        }
+
+        function columnIndexToLetter(index) {
+            let letter = '';
+            let temp = index;
+            while (temp >= 0) {
+                letter = String.fromCharCode((temp % 26) + 65) + letter;
+                temp = Math.floor(temp / 26) - 1;
+            }
+            return letter;
+        }
+
+        function formatRupiah(num) {
+            return 'Rp ' + Number(num).toLocaleString('id-ID');
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeCsvCell(val) {
+            const s = String(val ?? '');
+            if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+                return `"${s.replace(/"/g, '""')}"`;
+            }
+            return s;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const colors = {
+                success: 'bg-emerald-900 text-white border-emerald-700',
+                error: 'bg-rose-900 text-white border-rose-700',
+                warning: 'bg-amber-900 text-white border-amber-700',
+                info: 'bg-slate-900 text-white border-slate-700'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-medium flex items-center justify-between gap-3 animate-fade-in ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.2s ease';
+                setTimeout(() => toast.remove(), 220);
+            }, 4200);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAppDataTable();
+            document.getElementById('syncModeSelect').addEventListener('change', () => {
+                renderGSheetPreviewTable();
+                persistActiveSelectionIfSaved();
+            });
+            restoreSavedGSheetLink();
+        });
+    </script>
+</body>
+</html>
